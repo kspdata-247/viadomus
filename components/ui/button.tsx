@@ -11,9 +11,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', loading, children, disabled, ...props }, ref) => {
     const base = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed'
     const variants = {
-      primary:   'bg-[#c2622a] hover:bg-[#a8501f] text-white shadow-sm',
-      secondary: 'bg-white hover:bg-stone-50 text-stone-800 border border-stone-200 shadow-sm',
-      ghost:     'hover:bg-stone-100 text-stone-700',
+      primary:   'bg-[#3b82f6] hover:bg-[#2563eb] text-white shadow-sm',
+      secondary: 'bg-[#1f2937] hover:bg-[#374151] text-[#9ca3af] hover:text-white border border-[#374151]',
+      ghost:     'hover:bg-[#1f2937] text-[#6b7280] hover:text-white',
       danger:    'bg-red-600 hover:bg-red-700 text-white shadow-sm',
     }
     const sizes = {

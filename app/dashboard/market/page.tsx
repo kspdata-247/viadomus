@@ -24,7 +24,7 @@ function TrendBadge({ pct }: { pct: number }) {
       <TrendingDown className="w-3 h-3" />{pct}%
     </span>
   )
-  return <span className="flex items-center gap-0.5 text-xs text-stone-400"><Minus className="w-3 h-3" />0%</span>
+  return <span className="flex items-center gap-0.5 text-xs text-[#4b5563]"><Minus className="w-3 h-3" />0%</span>
 }
 
 function HistoryChart({ values, labels, color }: { values: number[], labels: string[], color: string }) {
@@ -36,7 +36,7 @@ function HistoryChart({ values, labels, color }: { values: number[], labels: str
           interval={Math.floor(data.length / 4)} axisLine={false} />
         <YAxis hide domain={['auto', 'auto']} />
         <Tooltip
-          contentStyle={{ fontSize: 11, borderRadius: 6, border: '1px solid #e7e5e4', padding: '4px 8px' }}
+          contentStyle={{ fontSize: 11, borderRadius: 6, border: '1px solid #e5e7eb', padding: '4px 8px', background: '#fff', color: '#111' }}
           formatter={(v: number) => [v >= 1000 ? '$' + v.toLocaleString() : v + '%', '']}
           labelStyle={{ color: '#78716c', fontSize: 10 }}
         />
@@ -48,7 +48,7 @@ function HistoryChart({ values, labels, color }: { values: number[], labels: str
 }
 
 function SignalDot({ status }: { status: 'good' | 'warn' | 'bad' | 'neutral' }) {
-  const colors = { good: 'bg-emerald-400', warn: 'bg-amber-400', bad: 'bg-red-400', neutral: 'bg-stone-300' }
+  const colors = { good: 'bg-emerald-400', warn: 'bg-amber-400', bad: 'bg-red-400', neutral: 'bg-[#374151]' }
   return <span className={`inline-block w-2.5 h-2.5 rounded-full ${colors[status]}`} />
 }
 
@@ -73,7 +73,7 @@ function AffordabilityGauge({ rentPct }: { rentPct: number }) {
       </svg>
       <div className="text-center -mt-2">
         <p className="text-2xl font-bold" style={{ color: statusColor }}>{rentPct.toFixed(0)}%</p>
-        <p className="text-xs text-stone-500">of income on rent · {status}</p>
+        <p className="text-xs text-[#6b7280]">of income on rent · {status}</p>
       </div>
     </div>
   )
@@ -81,12 +81,12 @@ function AffordabilityGauge({ rentPct }: { rentPct: number }) {
 
 function PlaceholderCard({ title, description, badge }: { title: string, description: string, badge: string }) {
   return (
-    <Card className="border-dashed border-stone-300 bg-stone-50/50">
+    <Card className="border-dashed border-[#374151] bg-[#0d1117]/50">
       <CardContent className="pt-4 flex flex-col items-center justify-center py-8 text-center">
-        <Lock className="w-6 h-6 text-stone-300 mb-2" />
-        <p className="text-sm font-medium text-stone-500 mb-1">{title}</p>
-        <p className="text-xs text-stone-400 mb-2">{description}</p>
-        <span className="text-xs bg-stone-200 text-stone-500 px-2 py-0.5 rounded-full">{badge}</span>
+        <Lock className="w-6 h-6 text-[#374151] mb-2" />
+        <p className="text-sm font-medium text-[#6b7280] mb-1">{title}</p>
+        <p className="text-xs text-[#4b5563] mb-2">{description}</p>
+        <span className="text-xs bg-stone-200 text-[#6b7280] px-2 py-0.5 rounded-full">{badge}</span>
       </CardContent>
     </Card>
   )
@@ -128,8 +128,8 @@ export default function MarketPage() {
   return (
     <div className="p-8 max-w-5xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-stone-900 mb-1">Market Reports</h1>
-        <p className="text-stone-500 text-sm">Instant market analysis for any US zip code</p>
+        <h1 className="text-2xl font-bold text-white mb-1">Market Reports</h1>
+        <p className="text-[#6b7280] text-sm">Instant market analysis for any US zip code</p>
       </div>
 
       <div className="flex gap-3 mb-8">
@@ -163,16 +163,16 @@ export default function MarketPage() {
         <div className="space-y-4">
 
           {/* Hero */}
-          <div className="bg-white rounded-xl border border-stone-200 p-6 flex items-start justify-between">
+          <div className="bg-[#111827] rounded-xl border border-[#1f2937] p-6 flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <h2 className="text-2xl font-bold text-stone-900">Zip {data.zip}</h2>
+                <h2 className="text-2xl font-bold text-white">Zip {data.zip}</h2>
                 {data.ai_sentiment && <Badge variant={data.ai_sentiment}>{data.ai_sentiment.charAt(0).toUpperCase() + data.ai_sentiment.slice(1)}</Badge>}
               </div>
-              {data.ai_headline && <p className="text-stone-500 text-sm max-w-xl">{data.ai_headline}</p>}
-              <div className="flex items-center gap-4 mt-3 text-xs text-stone-400">
-                {data.mortgage_rate && <span>30yr fixed: <strong className="text-stone-600">{data.mortgage_rate}%</strong></span>}
-                {data.median_household_income && <span>Median income: <strong className="text-stone-600">{formatCurrency(data.median_household_income)}</strong></span>}
+              {data.ai_headline && <p className="text-[#6b7280] text-sm max-w-xl">{data.ai_headline}</p>}
+              <div className="flex items-center gap-4 mt-3 text-xs text-[#4b5563]">
+                {data.mortgage_rate && <span>30yr fixed: <strong className="text-[#9ca3af]">{data.mortgage_rate}%</strong></span>}
+                {data.median_household_income && <span>Median income: <strong className="text-[#9ca3af]">{formatCurrency(data.median_household_income)}</strong></span>}
               </div>
             </div>
             {data.investment_score !== undefined && (
@@ -197,12 +197,12 @@ export default function MarketPage() {
                   { label: 'Mortgage Rate', value: data.mortgage_rate ? formatPct(data.mortgage_rate) : '—', sub: '30yr fixed national', status: getMortgageStatus(data.mortgage_rate) },
                   { label: 'Renter Market', value: data.renter_pct ? formatPct(data.renter_pct) : '—', sub: 'renter occupied', status: getRenterStatus(data.renter_pct) },
                 ].map(({ label, value, sub, status }) => (
-                  <div key={label} className="flex items-start gap-3 p-3 bg-stone-50 rounded-lg">
+                  <div key={label} className="flex items-start gap-3 p-3 bg-[#0d1117] rounded-lg">
                     <SignalDot status={status as any} />
                     <div>
-                      <p className="text-xs text-stone-500">{label}</p>
-                      <p className="text-sm font-bold text-stone-900">{value}</p>
-                      <p className="text-xs text-stone-400">{sub}</p>
+                      <p className="text-xs text-[#6b7280]">{label}</p>
+                      <p className="text-sm font-bold text-white">{value}</p>
+                      <p className="text-xs text-[#4b5563]">{sub}</p>
                     </div>
                   </div>
                 ))}
@@ -217,14 +217,14 @@ export default function MarketPage() {
                 <CardContent className="pt-4">
                   <div className="flex items-start justify-between mb-1">
                     <div>
-                      <p className="text-xs text-stone-500">Median Home Value</p>
-                      <p className="text-2xl font-bold text-stone-900">{formatCurrency(data.zhvi_value)}</p>
+                      <p className="text-xs text-[#6b7280]">Median Home Value</p>
+                      <p className="text-2xl font-bold text-white">{formatCurrency(data.zhvi_value)}</p>
                     </div>
                     {data.zhvi_value_yoy_pct !== undefined && <TrendBadge pct={data.zhvi_value_yoy_pct} />}
                   </div>
                   <HistoryChart values={data.zhvi_spark} labels={data.zhvi_labels}
                     color={(data.zhvi_value_yoy_pct ?? 0) >= 0 ? '#10b981' : '#ef4444'} />
-                  <p className="text-xs text-stone-400 mt-1">24-month history · Zillow ZHVI</p>
+                  <p className="text-xs text-[#4b5563] mt-1">24-month history · Zillow ZHVI</p>
                 </CardContent>
               </Card>
             )}
@@ -233,14 +233,14 @@ export default function MarketPage() {
                 <CardContent className="pt-4">
                   <div className="flex items-start justify-between mb-1">
                     <div>
-                      <p className="text-xs text-stone-500">Median Market Rent</p>
-                      <p className="text-2xl font-bold text-stone-900">{formatCurrency(data.zori_rent)}/mo</p>
+                      <p className="text-xs text-[#6b7280]">Median Market Rent</p>
+                      <p className="text-2xl font-bold text-white">{formatCurrency(data.zori_rent)}/mo</p>
                     </div>
                     {data.zori_rent_yoy_pct !== undefined && <TrendBadge pct={data.zori_rent_yoy_pct} />}
                   </div>
                   <HistoryChart values={data.zori_spark} labels={data.zori_labels}
                     color={(data.zori_rent_yoy_pct ?? 0) >= 0 ? '#10b981' : '#ef4444'} />
-                  <p className="text-xs text-stone-400 mt-1">24-month history · Zillow ZORI</p>
+                  <p className="text-xs text-[#4b5563] mt-1">24-month history · Zillow ZORI</p>
                 </CardContent>
               </Card>
             )}
@@ -262,13 +262,13 @@ export default function MarketPage() {
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full bg-[#c2622a] inline-block" />
-                      <span className="text-sm text-stone-700">Renters <strong>{data.renter_pct?.toFixed(0)}%</strong></span>
+                      <span className="text-sm text-[#d1d5db]">Renters <strong>{data.renter_pct?.toFixed(0)}%</strong></span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="w-3 h-3 rounded-full bg-stone-200 inline-block" />
-                      <span className="text-sm text-stone-700">Owners <strong>{(100 - (data.renter_pct ?? 0)).toFixed(0)}%</strong></span>
+                      <span className="text-sm text-[#d1d5db]">Owners <strong>{(100 - (data.renter_pct ?? 0)).toFixed(0)}%</strong></span>
                     </div>
-                    <p className="text-xs text-stone-400 pt-1">Census ACS 2022</p>
+                    <p className="text-xs text-[#4b5563] pt-1">Census ACS 2022</p>
                   </div>
                 </CardContent>
               </Card>
@@ -285,7 +285,7 @@ export default function MarketPage() {
 
           {/* Placeholders for RentCast data */}
           <div>
-            <p className="text-xs font-medium text-stone-400 uppercase tracking-wide mb-3">Coming with RentCast data</p>
+            <p className="text-xs font-medium text-[#4b5563] uppercase tracking-wide mb-3">Coming with RentCast data</p>
             <div className="grid grid-cols-3 gap-4">
               <PlaceholderCard
                 title="Price per Sq Ft"
@@ -324,12 +324,12 @@ export default function MarketPage() {
             <Card>
               <CardHeader><CardTitle>Market Analysis</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-stone-700 leading-relaxed mb-4">{data.ai_narrative}</p>
+                <p className="text-[#d1d5db] leading-relaxed mb-4">{data.ai_narrative}</p>
                 {data.ai_key_signals && (
                   <ul className="space-y-1.5">
                     {data.ai_key_signals.map((signal, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-stone-600">
-                        <span className="text-[#c2622a] mt-0.5">→</span>
+                      <li key={i} className="flex items-start gap-2 text-sm text-[#9ca3af]">
+                        <span className="text-[#3b82f6] mt-0.5">→</span>
                         {signal}
                       </li>
                     ))}
@@ -340,7 +340,7 @@ export default function MarketPage() {
           )}
 
           {data.cached_at && (
-            <p className="text-xs text-stone-400 text-right">
+            <p className="text-xs text-[#4b5563] text-right">
               Data cached {new Date(data.cached_at).toLocaleDateString()}
             </p>
           )}
