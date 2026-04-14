@@ -49,6 +49,43 @@ export interface ZipMarketSnapshot {
   zhvi_spark?: number[]
   zhvi_labels?: string[]
   zori_labels?: string[]
+  // Location
+  city?: string
+  county?: string
+  state?: string
+  lat?: number
+  lon?: number
+  // Population
+  population?: number
+  median_age?: number
+  // Employment
+  unemployment_rate?: number
+  unemployment_month?: string
+  // Walk Score
+  walk_score?: number
+  walk_description?: string
+  transit_score?: number
+  transit_description?: string
+  transit_summary?: string
+  bike_score?: number
+  bike_description?: string
+  // OSM Amenities
+  schools_nearby?: number
+  transit_stops?: number
+  restaurants_nearby?: number
+  parks_nearby?: number
+  hospitals_nearby?: number
+  // Crime
+  violent_crime_rate?: number
+  property_crime_rate?: number
+  // Rent by bedroom
+  median_rent_studio?: number
+  median_rent_1bed?: number
+  median_rent_2bed?: number
+  median_rent_3bed?: number
+  median_rent_4bed?: number
+  // Gross yield
+  gross_yield?: number
   cached_at?: string
 }
 
@@ -68,6 +105,11 @@ export interface DealAnalysis {
   estimated_rent?: number
   // Calculated
   monthly_mortgage?: number
+  monthly_property_tax?: number
+  monthly_insurance?: number
+  monthly_maintenance?: number
+  monthly_vacancy_loss?: number
+  monthly_management?: number
   noi?: number
   monthly_cashflow?: number
   annual_cashflow?: number

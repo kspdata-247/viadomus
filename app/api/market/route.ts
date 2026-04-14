@@ -4,6 +4,10 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { getCensusHousingData } from '@/lib/data-sources/census'
 import { getMortgageRate } from '@/lib/data-sources/fred'
 import { getZillowData } from '@/lib/data-sources/zillow'
+import { getUnemploymentRate } from '@/lib/data-sources/bls'
+import { getWalkScore } from '@/lib/data-sources/walkscore'
+import { getOSMAmenities } from '@/lib/data-sources/osm'
+import { getCrimeData } from '@/lib/data-sources/crime'
 import { generateMarketReport } from '@/lib/ai/market-report'
 import { ZipMarketSnapshot } from '@/types'
 
@@ -50,10 +54,23 @@ export async function GET(req: NextRequest) {
 
   try {
     // Fetch free data sources in parallel
-    const [censusData, mortgageRate, zillowData] = await Promise.allSettled([
+    const [censusData, mortgageRate, zillowData, osmData] = await Promise.allSettled([
       getCensusHousingData(zip),
       getMortgageRate(),
       getZillowData(zip),
+      getOSMAmenities(zip),
+    ])
+
+    const osm = osmData.status === 'fulfilled' ? osmData.value : null
+
+    // Get lat/lon from OSM for Walk Score and other APIs
+    const lat = osm?.lat
+    const lon = osm?.lon
+
+    const [unemploymentData, walkScoreData, crimeData] = await Promise.allSettled([
+      getUnemploymentRate(zip),
+      lat && lon ? getWalkScore(zip, lat, lon) : Promise.resolve(null),
+      getCrimeData(zip),
     ])
 
     const snapshot: ZipMarketSnapshot = {
@@ -71,6 +88,46 @@ export async function GET(req: NextRequest) {
       zhvi_spark: zillowData.status === 'fulfilled' ? zillowData.value?.zhvi_spark ?? undefined : undefined,
       zhvi_labels: zillowData.status === 'fulfilled' ? zillowData.value?.zhvi_labels ?? undefined : undefined,
       zori_labels: zillowData.status === 'fulfilled' ? zillowData.value?.zori_labels ?? undefined : undefined,
+      // Location
+      city: osm?.city ?? undefined,
+      county: osm?.county ?? undefined,
+      state: osm?.state ?? undefined,
+      lat: osm?.lat ?? undefined,
+      lon: osm?.lon ?? undefined,
+      // Population
+      population: censusData.status === 'fulfilled' ? censusData.value?.population ?? undefined : undefined,
+      median_age: censusData.status === 'fulfilled' ? censusData.value?.median_age ?? undefined : undefined,
+      // Rent by bedroom
+      median_rent_studio: censusData.status === 'fulfilled' ? censusData.value?.median_rent_studio ?? undefined : undefined,
+      median_rent_1bed: censusData.status === 'fulfilled' ? censusData.value?.median_rent_1bed ?? undefined : undefined,
+      median_rent_2bed: censusData.status === 'fulfilled' ? censusData.value?.median_rent_2bed ?? undefined : undefined,
+      median_rent_3bed: censusData.status === 'fulfilled' ? censusData.value?.median_rent_3bed ?? undefined : undefined,
+      median_rent_4bed: censusData.status === 'fulfilled' ? censusData.value?.median_rent_4bed ?? undefined : undefined,
+      // Employment
+      unemployment_rate: unemploymentData.status === 'fulfilled' ? unemploymentData.value?.rate ?? undefined : undefined,
+      unemployment_month: unemploymentData.status === 'fulfilled' ? unemploymentData.value?.month ?? undefined : undefined,
+      // Walk Score
+      walk_score: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.walk_score ?? undefined : undefined,
+      walk_description: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.walk_description ?? undefined : undefined,
+      transit_score: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.transit_score ?? undefined : undefined,
+      transit_description: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.transit_description ?? undefined : undefined,
+      transit_summary: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.transit_summary ?? undefined : undefined,
+      bike_score: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.bike_score ?? undefined : undefined,
+      bike_description: walkScoreData.status === 'fulfilled' ? walkScoreData.value?.bike_description ?? undefined : undefined,
+      // OSM Amenities
+      schools_nearby: osm?.schools_count ?? undefined,
+      transit_stops: osm?.transit_stops ?? undefined,
+      restaurants_nearby: osm?.restaurants ?? undefined,
+      parks_nearby: osm?.parks ?? undefined,
+      hospitals_nearby: osm?.hospitals ?? undefined,
+      // Crime
+      violent_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.violent_crime_rate ?? undefined : undefined,
+      property_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.property_crime_rate ?? undefined : undefined,
+    }
+
+    // Calculate gross yield
+    if (snapshot.zori_rent && snapshot.zhvi_value) {
+      snapshot.gross_yield = parseFloat(((snapshot.zori_rent * 12 / snapshot.zhvi_value) * 100).toFixed(2))
     }
 
     // Generate AI narrative

@@ -2,6 +2,8 @@ const CENSUS_BASE = 'https://api.census.gov/data'
 
 export async function getCensusHousingData(zip: string) {
   const variables = [
+    'B01003_001E', // total population
+    'B01002_001E', // median age
     'B25058_001E', // median contract rent
     'B25061_001E', // rent asked (vacant)
     'B25003_001E', // total occupied
@@ -12,7 +14,7 @@ export async function getCensusHousingData(zip: string) {
     'B25070_010E', // rent burden 50%+
     'B25070_001E', // rent burden total
     'B25031_001E', // median rent all
-    'B25031_002E', // median rent no bedroom
+    'B25031_002E', // median rent studio
     'B25031_003E', // median rent 1 bed
     'B25031_004E', // median rent 2 bed
     'B25031_005E', // median rent 3 bed
@@ -27,7 +29,7 @@ export async function getCensusHousingData(zip: string) {
 
   const [headers, values] = data
   const row: Record<string, number> = {}
-  headers.forEach((h: string, i: number) => { row[h] = parseInt(values[i]) || 0 })
+  headers.forEach((h: string, i: number) => { row[h] = parseFloat(values[i]) || 0 })
 
   const totalUnits = row['B25002_001E'] || 1
   const vacantUnits = row['B25002_003E'] || 0
@@ -37,12 +39,14 @@ export async function getCensusHousingData(zip: string) {
   const rentBurden50 = row['B25070_010E'] || 0
 
   return {
-    median_rent: row['B25058_001E'],
-    median_rent_studio: row['B25031_002E'],
-    median_rent_1bed: row['B25031_003E'],
-    median_rent_2bed: row['B25031_004E'],
-    median_rent_3bed: row['B25031_005E'],
-    median_rent_4bed: row['B25031_006E'],
+    population: Math.round(row['B01003_001E']),
+    median_age: row['B01002_001E'],
+    median_rent: row['B25058_001E'] > 0 ? row['B25058_001E'] : undefined,
+    median_rent_studio: row['B25031_002E'] > 0 ? row['B25031_002E'] : undefined,
+    median_rent_1bed: row['B25031_003E'] > 0 ? row['B25031_003E'] : undefined,
+    median_rent_2bed: row['B25031_004E'] > 0 ? row['B25031_004E'] : undefined,
+    median_rent_3bed: row['B25031_005E'] > 0 ? row['B25031_005E'] : undefined,
+    median_rent_4bed: row['B25031_006E'] > 0 ? row['B25031_006E'] : undefined,
     vacancy_rate: parseFloat(((vacantUnits / totalUnits) * 100).toFixed(1)),
     renter_pct: parseFloat(((renterOccupied / totalOccupied) * 100).toFixed(1)),
     median_household_income: row['B19013_001E'],
