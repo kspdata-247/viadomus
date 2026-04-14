@@ -84,6 +84,12 @@ export interface ZipMarketSnapshot {
   median_rent_2bed?: number
   median_rent_3bed?: number
   median_rent_4bed?: number
+  // Building permits
+  permits_latest?: number
+  permits_date?: string
+  permits_metro?: string
+  permits_trend?: number[]
+  permits_trend_dates?: string[]
   // Gross yield
   gross_yield?: number
   cached_at?: string

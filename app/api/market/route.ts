@@ -8,6 +8,7 @@ import { getUnemploymentRate } from '@/lib/data-sources/bls'
 import { getWalkScore } from '@/lib/data-sources/walkscore'
 import { getOSMAmenities } from '@/lib/data-sources/osm'
 import { getCrimeData } from '@/lib/data-sources/crime'
+import { getBuildingPermits } from '@/lib/data-sources/permits'
 import { generateMarketReport } from '@/lib/ai/market-report'
 import { ZipMarketSnapshot } from '@/types'
 
@@ -67,10 +68,11 @@ export async function GET(req: NextRequest) {
     const lat = osm?.lat
     const lon = osm?.lon
 
-    const [unemploymentData, walkScoreData, crimeData] = await Promise.allSettled([
+    const [unemploymentData, walkScoreData, crimeData, permitsData] = await Promise.allSettled([
       getUnemploymentRate(zip),
       lat && lon ? getWalkScore(zip, lat, lon) : Promise.resolve(null),
       getCrimeData(zip),
+      getBuildingPermits(zip),
     ])
 
     const snapshot: ZipMarketSnapshot = {
@@ -120,6 +122,12 @@ export async function GET(req: NextRequest) {
       restaurants_nearby: osm?.restaurants ?? undefined,
       parks_nearby: osm?.parks ?? undefined,
       hospitals_nearby: osm?.hospitals ?? undefined,
+      // Building permits
+      permits_latest: permitsData.status === 'fulfilled' ? permitsData.value?.latest_permits ?? undefined : undefined,
+      permits_date: permitsData.status === 'fulfilled' ? permitsData.value?.latest_date ?? undefined : undefined,
+      permits_metro: permitsData.status === 'fulfilled' ? permitsData.value?.metro_name ?? undefined : undefined,
+      permits_trend: permitsData.status === 'fulfilled' ? permitsData.value?.trend ?? undefined : undefined,
+      permits_trend_dates: permitsData.status === 'fulfilled' ? permitsData.value?.trend_dates ?? undefined : undefined,
       // Crime
       violent_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.violent_crime_rate ?? undefined : undefined,
       property_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.property_crime_rate ?? undefined : undefined,
@@ -130,8 +138,8 @@ export async function GET(req: NextRequest) {
       snapshot.gross_yield = parseFloat(((snapshot.zori_rent * 12 / snapshot.zhvi_value) * 100).toFixed(2))
     }
 
-    // Generate AI narrative
-    if (withAI) {
+    // Always generate AI when caching fresh data
+    if (withAI || !cached) {
       const ai = await generateMarketReport(zip, snapshot)
       snapshot.ai_headline = ai.headline
       snapshot.ai_sentiment = ai.sentiment

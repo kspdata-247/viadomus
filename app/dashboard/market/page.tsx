@@ -88,11 +88,64 @@ function PlaceholderCard({ title, description, badge }: { title: string, descrip
   )
 }
 
+
+function getMarketCycle(zhviYoy?: number, zoriYoy?: number, vacancyRate?: number, permitsLatest?: number, permitsTrend?: number[]): { cycle: string; color: string; description: string } {
+  let bullPoints = 0, bearPoints = 0
+  if (zhviYoy !== undefined) zhviYoy > 2 ? bullPoints++ : zhviYoy < 0 ? bearPoints += 2 : bearPoints++
+  if (zoriYoy !== undefined) zoriYoy > 2 ? bullPoints++ : zoriYoy < 0 ? bearPoints += 2 : bearPoints++
+  if (vacancyRate !== undefined) vacancyRate < 6 ? bullPoints += 2 : vacancyRate > 10 ? bearPoints += 2 : bearPoints++
+  if (permitsTrend && permitsTrend.length >= 6) {
+    const recent = permitsTrend.slice(-3).reduce((a,b) => a+b,0) / 3
+    const older = permitsTrend.slice(0,3).reduce((a,b) => a+b,0) / 3
+    recent > older * 1.1 ? bullPoints++ : recent < older * 0.9 ? bearPoints++ : null
+  }
+  if (bullPoints >= 4) return { cycle: 'Expansion', color: 'text-emerald-600 dark:text-emerald-400', description: 'Strong demand, rising values and rents' }
+  if (bullPoints >= 2 && bearPoints <= 1) return { cycle: 'Recovery', color: 'text-blue-600 dark:text-[#3b82f6]', description: 'Market stabilising after correction' }
+  if (bearPoints >= 4) return { cycle: 'Contraction', color: 'text-red-600 dark:text-red-400', description: 'Declining values and softening rents' }
+  return { cycle: 'Plateau', color: 'text-amber-600 dark:text-amber-400', description: 'Mixed signals, sideways movement' }
+}
+
+function getPeakTrough(spark?: number[], labels?: string[]): { peak: number; peakDate: string; trough: number; troughDate: string; pctFromPeak: number } | null {
+  if (!spark || !labels || spark.length < 2) return null
+  const peak = Math.max(...spark)
+  const trough = Math.min(...spark)
+  const peakIdx = spark.indexOf(peak)
+  const troughIdx = spark.indexOf(trough)
+  const current = spark[spark.length - 1]
+  return {
+    peak, peakDate: labels[peakIdx] || '',
+    trough, troughDate: labels[troughIdx] || '',
+    pctFromPeak: parseFloat(((current - peak) / peak * 100).toFixed(1))
+  }
+}
+
+function getSupplyPressure(permitsLatest?: number, population?: number): { level: string; color: string; ratio: number } | null {
+  if (!permitsLatest || !population) return null
+  const annualPer1000 = (permitsLatest * 12 / population) * 1000
+  if (annualPer1000 > 20) return { level: 'High', color: 'text-red-600 dark:text-red-400', ratio: parseFloat(annualPer1000.toFixed(1)) }
+  if (annualPer1000 > 10) return { level: 'Moderate', color: 'text-amber-600 dark:text-amber-400', ratio: parseFloat(annualPer1000.toFixed(1)) }
+  return { level: 'Low', color: 'text-emerald-600 dark:text-emerald-400', ratio: parseFloat(annualPer1000.toFixed(1)) }
+}
+
+function getRiskFactors(data: ZipMarketSnapshot): string[] {
+  const risks: string[] = []
+  if ((data.vacancy_rate || 0) > 10) risks.push('Vacancy rate of ' + data.vacancy_rate + '% is ' + (Math.round((data.vacancy_rate||0)/7*10)/10).toFixed(1) + 'x the healthy 5-7% threshold — signals oversupply')
+  if ((data.zori_rent_yoy_pct || 0) < 0) risks.push('Rents declining ' + Math.abs(data.zori_rent_yoy_pct||0) + '% YoY — reduces income potential for new acquisitions')
+  if ((data.zhvi_value_yoy_pct || 0) < 0) risks.push('Home values down ' + Math.abs(data.zhvi_value_yoy_pct||0) + '% YoY — negative equity risk for leveraged purchases')
+  if ((data.mortgage_rate || 0) > 7) risks.push('30yr mortgage at ' + data.mortgage_rate + '% compresses cashflow — requires larger down payment for positive returns')
+  if ((data.unemployment_rate || 0) > 5) risks.push('Unemployment at ' + data.unemployment_rate + '% above healthy 4% — tenant default risk elevated')
+  if ((data.violent_crime_rate || 0) > 35) risks.push('Violent crime rate above state average — may impact tenant quality and insurance costs')
+  if ((data.gross_yield || 0) < 4) risks.push('Gross yield of ' + data.gross_yield + '% is below the 5%+ threshold for positive cashflow at current rates')
+  if (risks.length === 0) risks.push('No major risk factors identified — market fundamentals appear stable')
+  return risks
+}
+
 export default function MarketPage() {
   const [zip, setZip] = useState('')
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
   const [error, setError] = useState('')
+  const [comparables, setComparables] = useState<any[]>([])
 
   async function handleSearch() {
     if (!/^\d{5}$/.test(zip)) { setError('Enter a valid 5-digit zip code'); return }
@@ -102,6 +155,11 @@ export default function MarketPage() {
       const json = await res.json()
       if (!res.ok) { setError(json.error || 'Failed to load market data'); return }
       setData(json)
+      // Fetch comparable markets
+      fetch('/api/comparables?zip=' + zip)
+        .then(r => r.json())
+        .then(d => setComparables(d.comparables || []))
+        .catch(() => {})
     } catch { setError('Network error. Please try again.') }
     finally { setLoading(false) }
   }
@@ -180,6 +238,94 @@ export default function MarketPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* ── EXECUTIVE SUMMARY ── */}
+          {(() => {
+            const cycle = getMarketCycle(data.zhvi_value_yoy_pct, data.zori_rent_yoy_pct, data.vacancy_rate, data.permits_latest, data.permits_trend)
+            const valuePeak = getPeakTrough(data.zhvi_spark, data.zhvi_labels)
+            const rentPeak = getPeakTrough(data.zori_spark, data.zori_labels)
+            const supply = getSupplyPressure(data.permits_latest, data.population)
+            const risks = getRiskFactors(data)
+            return (
+              <div className="grid grid-cols-3 gap-4">
+                {/* Market Cycle */}
+                <Card>
+                  <CardContent className="pt-4">
+                    <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Market Cycle</p>
+                    <p className={`text-xl font-bold ${cycle.color}`}>{cycle.cycle}</p>
+                    <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">{cycle.description}</p>
+                  </CardContent>
+                </Card>
+                {/* Value from Peak */}
+                {valuePeak && (
+                  <Card>
+                    <CardContent className="pt-4">
+                      <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Value vs Peak</p>
+                      <p className={`text-xl font-bold ${valuePeak.pctFromPeak < 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                        {valuePeak.pctFromPeak > 0 ? '+' : ''}{valuePeak.pctFromPeak}%
+                      </p>
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">Peak {formatCurrency(valuePeak.peak)} · {valuePeak.peakDate}</p>
+                    </CardContent>
+                  </Card>
+                )}
+                {/* Supply Pressure */}
+                {supply && (
+                  <Card>
+                    <CardContent className="pt-4">
+                      <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Supply Pressure</p>
+                      <p className={`text-xl font-bold ${supply.color}`}>{supply.level}</p>
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">{supply.ratio} new units per 1,000 residents/yr</p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            )
+          })()}
+
+          {/* ── RISK FACTORS ── */}
+          {(() => {
+            const risks = getRiskFactors(data)
+            return (
+              <Card>
+                <CardHeader><CardTitle>Risk Factors</CardTitle></CardHeader>
+                <CardContent>
+                  <ul className="space-y-2">
+                    {risks.map((risk, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <span className={`shrink-0 mt-0.5 font-bold ${risk.includes('No major') ? 'text-emerald-500' : 'text-red-500'}`}>
+                          {risk.includes('No major') ? '✓' : (i + 1) + '.'}
+                        </span>
+                        <span className="text-stone-600 dark:text-[#9ca3af]">{risk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )
+          })()}
+
+          {/* ── COMPARABLE MARKETS ── */}
+          {comparables.length > 0 && (
+            <Card>
+              <CardHeader><CardTitle>Comparable Markets <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Same state · Similar value range · Ranked by yield</span></CardTitle></CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {comparables.map((c: any) => (
+                    <button key={c.zip} onClick={() => { setZip(c.zip); setTimeout(() => handleSearch(), 50) }}
+                      className="text-left p-3 bg-stone-50 dark:bg-[#0d1117] hover:bg-[#3b82f6]/10 hover:border-[#3b82f6] rounded-lg border border-stone-200 dark:border-[#1f2937] transition-colors">
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563]">{c.zip}</p>
+                      <p className="text-sm font-semibold text-stone-900 dark:text-white">{c.city}</p>
+                      <p className="text-xs text-stone-500 dark:text-[#6b7280]">{c.county}</p>
+                      <div className="mt-2 space-y-0.5">
+                        <p className="text-xs text-stone-600 dark:text-[#9ca3af]">{c.zhvi_value ? '$' + c.zhvi_value.toLocaleString() : '—'}</p>
+                        <p className="text-xs font-medium text-[#3b82f6]">Yield {c.gross_yield}%</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* ── PRICE + RENT CHARTS ── */}
           <div className="grid grid-cols-2 gap-4">
@@ -299,7 +445,7 @@ export default function MarketPage() {
                         <span className="text-sm text-stone-700 dark:text-[#d1d5db]">{data.bike_description}</span>
                       </div>
                     )}
-                    {data.schools_nearby !== undefined && (
+                    {data.schools_nearby !== undefined && data.schools_nearby > 0 && (
                       <div className="flex items-center gap-2">
                         <Building2 className="w-4 h-4 text-[#3b82f6]" />
                         <span className="text-sm text-stone-700 dark:text-[#d1d5db]">{data.schools_nearby} schools within 3km</span>
@@ -372,6 +518,41 @@ export default function MarketPage() {
             )}
           </div>
 
+          {/* ── BUILDING PERMITS ── */}
+          {data.permits_latest && data.permits_trend && data.permits_trend_dates && (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  Building Permits
+                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">
+                    {data.permits_metro} · FRED
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <p className="text-2xl font-bold text-stone-900 dark:text-white">{data.permits_latest.toLocaleString()}</p>
+                    <p className="text-xs text-stone-400 dark:text-[#4b5563]">units/month · {data.permits_date}</p>
+                  </div>
+                  <div className={`text-xs font-medium px-2 py-1 rounded-full ${
+                    data.permits_trend[data.permits_trend.length-1] > data.permits_trend[0]
+                      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                      : 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400'
+                  }`}>
+                    {data.permits_trend[data.permits_trend.length-1] > data.permits_trend[0] ? '↑' : '↓'} Supply pipeline
+                  </div>
+                </div>
+                <HistoryChart
+                  values={data.permits_trend}
+                  labels={data.permits_trend_dates}
+                  color="#3b82f6"
+                />
+                <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">12-month permit trend · new residential units authorized</p>
+              </CardContent>
+            </Card>
+          )}
+
           {/* ── RENTCAST PLACEHOLDERS ── */}
           <div>
             <p className="text-xs font-medium text-stone-400 dark:text-[#4b5563] uppercase tracking-wide mb-3">Enhanced Data — Coming Soon</p>
@@ -381,7 +562,7 @@ export default function MarketPage() {
               <PlaceholderCard title="Active Listings" description="Current inventory, new listings, absorption rate" badge="RentCast" />
             </div>
             <div className="grid grid-cols-2 gap-4 mt-4">
-              <PlaceholderCard title="Building Permits" description="Monthly permit activity — new construction pipeline" badge="Census BPS" />
+
               <PlaceholderCard title="Market Comparison" description="Compare this zip against similar markets by score and yield" badge="Coming soon" />
             </div>
           </div>
