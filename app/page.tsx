@@ -1,7 +1,42 @@
 'use client'
 import Link from 'next/link'
+import { useState, useEffect } from 'react'
 import { TrendingUp, BarChart2, Database, ArrowRight, CheckCircle } from 'lucide-react'
 import { ThemeToggle } from '@/components/theme-toggle'
+
+function NavButtons() {
+  const [user, setUser] = useState<any>(null)
+  const [checked, setChecked] = useState(false)
+
+  useEffect(() => {
+    import('@/lib/supabase/client').then(({ createClient }) => {
+      const supabase = createClient()
+      supabase.auth.getUser().then(({ data }) => {
+        setUser(data.user)
+        setChecked(true)
+      })
+    })
+  }, [])
+
+  if (!checked) return <div className="w-32 h-8" />
+
+  if (user) {
+    return (
+      <Link href="/dashboard/market" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
+        Open Dashboard
+      </Link>
+    )
+  }
+
+  return (
+    <>
+      <Link href="/login" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</Link>
+      <Link href="/signup" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
+        Get started free
+      </Link>
+    </>
+  )
+}
 
 export default function HomePage() {
   return (
@@ -18,10 +53,7 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link href="/login" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</Link>
-            <Link href="/signup" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
-              Get started free
-            </Link>
+            <NavButtons />
           </div>
         </div>
       </nav>
