@@ -30,31 +30,59 @@ async function getZipCoords(zip: string): Promise<{ lat: number; lon: number; ci
   } catch { return null }
 }
 
-async function queryOverpass(query: string): Promise<number> {
-  try {
-    const body = 'data=' + encodeURIComponent(query)
-    const res = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      body,
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    })
-    if (!res.ok) return 0
-    const data = await res.json()
-    return parseInt(data?.elements?.[0]?.tags?.total || '0')
-  } catch { return 0 }
+async function queryOverpass(lat: number, lon: number, r: number): Promise<Record<string, number>> {
+  const query = '[out:json][timeout:30];(' +
+    'node[amenity=school](around:' + r + ',' + lat + ',' + lon + ');' +
+    'way[amenity=school](around:' + r + ',' + lat + ',' + lon + ');' +
+    'node[highway=bus_stop](around:2000,' + lat + ',' + lon + ');' +
+    'node[amenity=restaurant](around:' + r + ',' + lat + ',' + lon + ');' +
+    'node[leisure=park](around:' + r + ',' + lat + ',' + lon + ');' +
+    'node[amenity=hospital](around:' + r + ',' + lat + ',' + lon + ');' +
+    ');out tags;'
+
+  const res = await fetch('https://overpass-api.de/api/interpreter', {
+    method: 'POST',
+    body: 'data=' + encodeURIComponent(query),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    signal: AbortSignal.timeout(32000),
+  })
+
+  const text = await res.text()
+  if (!text.startsWith('{')) throw new Error('Overpass rate limited')
+  const data = JSON.parse(text)
+  const elements = data?.elements || []
+
+  let schools = 0, transit = 0, restaurants = 0, parks = 0, hospitals = 0
+  for (const el of elements) {
+    const amenity = el.tags?.amenity
+    const highway = el.tags?.highway
+    const leisure = el.tags?.leisure
+    if (amenity === 'school') schools++
+    else if (highway === 'bus_stop') transit++
+    else if (amenity === 'restaurant') restaurants++
+    else if (amenity === 'hospital') hospitals++
+    else if (leisure === 'park') parks++
+  }
+  return { schools, transit, restaurants, parks, hospitals }
 }
 
 export async function getOSMAmenities(zip: string): Promise<OSMAmenities | null> {
   const coords = await getZipCoords(zip)
   if (!coords) return null
   const { lat, lon } = coords
-  const r = 3000
-  const [schools, transit, restaurants, parks, hospitals] = await Promise.all([
-    queryOverpass('[out:json];node[amenity=school](around:' + r + ',' + lat + ',' + lon + ');out count;'),
-    queryOverpass('[out:json];node[highway=bus_stop](around:1500,' + lat + ',' + lon + ');out count;'),
-    queryOverpass('[out:json];node[amenity=restaurant](around:' + r + ',' + lat + ',' + lon + ');out count;'),
-    queryOverpass('[out:json];node[leisure=park](around:' + r + ',' + lat + ',' + lon + ');out count;'),
-    queryOverpass('[out:json];node[amenity=hospital](around:' + r + ',' + lat + ',' + lon + ');out count;'),
-  ])
-  return { schools_count: schools, transit_stops: transit, restaurants, parks, hospitals, lat, lon, city: coords.city, county: coords.county, state: coords.state }
+
+  try {
+    const counts = await queryOverpass(lat, lon, 3000)
+    return {
+      schools_count: counts.schools,
+      transit_stops: counts.transit,
+      restaurants: counts.restaurants,
+      parks: counts.parks,
+      hospitals: counts.hospitals,
+      ...coords
+    }
+  } catch {
+    // Return coords even if amenity query fails
+    return { schools_count: 0, transit_stops: 0, restaurants: 0, parks: 0, hospitals: 0, ...coords }
+  }
 }

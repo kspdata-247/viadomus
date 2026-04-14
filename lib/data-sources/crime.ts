@@ -41,7 +41,7 @@ async function fetchCrimeRate(state: string, offenseType: string): Promise<numbe
     const data = await res.json()
     const rates = data?.offenses?.rates
     if (!rates) return null
-    const stateKey = Object.keys(rates).find((k: string) => k.includes('Offenses') && !k.includes('Clearance'))
+    const stateKey = Object.keys(rates).find((k: string) => k.endsWith('Offenses'))
     if (!stateKey) return null
     const values = Object.values(rates[stateKey] as Record<string, number>)
     const avg = values.reduce((a: number, b: unknown) => a + (b as number), 0) / values.length
