@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
       const similarity = 1 - (valueDiff + rentDiff) / 2
       return { ...m, gross_yield: grossYield, similarity }
     })
-    .filter((m: any) => m.similarity > 0.4)
+    .filter((m: any) => m.similarity > 0.4 && m.gross_yield > 0 && m.zori_rent)
     .sort((a: any, b: any) => b.gross_yield - a.gross_yield)
     .slice(0, 4)
 

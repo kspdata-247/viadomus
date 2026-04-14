@@ -147,6 +147,22 @@ export default function MarketPage() {
   const [error, setError] = useState('')
   const [comparables, setComparables] = useState<any[]>([])
 
+  async function searchZip(newZip: string) {
+    setZip(newZip)
+    setError(''); setLoading(true); setData(null); setComparables([])
+    try {
+      const res = await fetch('/api/market?zip=' + newZip + '&ai=true')
+      const json = await res.json()
+      if (!res.ok) { setError(json.error || 'Failed to load market data'); return }
+      setData(json)
+      fetch('/api/comparables?zip=' + newZip)
+        .then(r => r.json())
+        .then(d => setComparables(d.comparables || []))
+        .catch(() => {})
+    } catch { setError('Network error. Please try again.') }
+    finally { setLoading(false) }
+  }
+
   async function handleSearch() {
     if (!/^\d{5}$/.test(zip)) { setError('Enter a valid 5-digit zip code'); return }
     setError(''); setLoading(true); setData(null)
@@ -219,11 +235,11 @@ export default function MarketPage() {
                     <span className="text-stone-400 dark:text-[#6b7280] font-normal text-lg">{data.zip}</span>
                     {data.ai_sentiment && <Badge variant={data.ai_sentiment}>{data.ai_sentiment.charAt(0).toUpperCase() + data.ai_sentiment.slice(1)}</Badge>}
                   </div>
-                  {data.county && <p className="text-xs text-stone-400 dark:text-[#4b5563] mb-2"><MapPin className="w-3 h-3 inline mr-1" />{data.county}, {data.state}</p>}
+                  {data.county && data.state && <p className="text-xs text-stone-400 dark:text-[#4b5563] mb-2"><MapPin className="w-3 h-3 inline mr-1" />{data.county} County · {data.state}</p>}
                   {data.ai_headline && <p className="text-stone-600 dark:text-[#9ca3af] text-sm max-w-2xl mb-3">{data.ai_headline}</p>}
                   <div className="flex items-center gap-5 flex-wrap text-xs text-stone-500 dark:text-[#6b7280]">
                     {data.population && <span><Users className="w-3 h-3 inline mr-1" />Pop. {data.population.toLocaleString()} · Median age {data.median_age}</span>}
-                    {data.unemployment_rate && <span><Briefcase className="w-3 h-3 inline mr-1" />{data.unemployment_rate}% unemployment ({data.unemployment_month})</span>}
+                    {data.unemployment_rate && <span><Briefcase className="w-3 h-3 inline mr-1" />{data.unemployment_rate}% unemployment · {data.unemployment_month} · metro area</span>}
                     {data.mortgage_rate && <span>30yr fixed: <strong className="text-stone-700 dark:text-white">{data.mortgage_rate}%</strong></span>}
                     {data.median_household_income && <span>Median income: <strong className="text-stone-700 dark:text-white">{formatCurrency(data.median_household_income)}</strong></span>}
                   </div>
@@ -311,7 +327,7 @@ export default function MarketPage() {
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {comparables.map((c: any) => (
-                    <button key={c.zip} onClick={() => { setZip(c.zip); setTimeout(() => handleSearch(), 50) }}
+                    <button key={c.zip} onClick={() => searchZip(c.zip)}
                       className="text-left p-3 bg-stone-50 dark:bg-[#0d1117] hover:bg-[#3b82f6]/10 hover:border-[#3b82f6] rounded-lg border border-stone-200 dark:border-[#1f2937] transition-colors">
                       <p className="text-xs text-stone-400 dark:text-[#4b5563]">{c.zip}</p>
                       <p className="text-sm font-semibold text-stone-900 dark:text-white">{c.city}</p>
@@ -519,7 +535,7 @@ export default function MarketPage() {
           </div>
 
           {/* ── BUILDING PERMITS ── */}
-          {data.permits_latest && data.permits_trend && data.permits_trend_dates && (
+          {data.permits_latest && data.permits_trend && data.permits_trend_dates && data.permits_metro && (data.city ? data.permits_metro.toLowerCase().includes(data.state?.toLowerCase() || '') : true) && (
             <Card>
               <CardHeader>
                 <CardTitle>
@@ -533,7 +549,7 @@ export default function MarketPage() {
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <p className="text-2xl font-bold text-stone-900 dark:text-white">{data.permits_latest.toLocaleString()}</p>
-                    <p className="text-xs text-stone-400 dark:text-[#4b5563]">units/month · {data.permits_date}</p>
+                    <p className="text-xs text-stone-400 dark:text-[#4b5563]">units/month · {data.permits_date} · {data.permits_metro}</p>
                   </div>
                   <div className={`text-xs font-medium px-2 py-1 rounded-full ${
                     data.permits_trend[data.permits_trend.length-1] > data.permits_trend[0]
@@ -568,14 +584,73 @@ export default function MarketPage() {
           </div>
 
           {/* ── AI ANALYSIS ── */}
-          {data.ai_narrative && (
+          {(data.ai_narrative || data.ai_verdict) && (
             <Card>
-              <CardHeader><CardTitle>Investment Analysis</CardTitle></CardHeader>
-              <CardContent>
-                <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed mb-4">{data.ai_narrative}</p>
-                {data.ai_key_signals && (
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  Investment Analysis
+                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563]">Powered by Claude · {new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'})}</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5">
+
+                {/* Executive Verdict */}
+                {data.ai_verdict && (
+                  <div className={`p-4 rounded-lg border-l-4 ${data.ai_sentiment === 'bullish' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/5' : data.ai_sentiment === 'bearish' ? 'border-red-500 bg-red-50 dark:bg-red-500/5' : 'border-amber-500 bg-amber-50 dark:bg-amber-500/5'}`}>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1">Executive Verdict</p>
+                    <p className="text-stone-800 dark:text-white font-medium leading-relaxed">{data.ai_verdict}</p>
+                  </div>
+                )}
+
+                {/* Market Overview */}
+                {data.ai_market_overview && (
                   <div>
-                    <p className="text-xs font-medium text-stone-500 dark:text-[#6b7280] uppercase tracking-wide mb-2">Key Signals</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1.5">Market Overview</p>
+                    <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed text-sm">{data.ai_market_overview}</p>
+                  </div>
+                )}
+
+                {/* Demand Analysis */}
+                {data.ai_demand_analysis && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1.5">Demand Analysis</p>
+                    <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed text-sm">{data.ai_demand_analysis}</p>
+                  </div>
+                )}
+
+                {/* Supply Risk */}
+                {data.ai_supply_risk && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1.5">Supply Risk</p>
+                    <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed text-sm">{data.ai_supply_risk}</p>
+                  </div>
+                )}
+
+                {/* Economic Context */}
+                {data.ai_economic_context && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1.5">Economic Context</p>
+                    <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed text-sm">{data.ai_economic_context}</p>
+                  </div>
+                )}
+
+                {/* Investment Outlook */}
+                {data.ai_investment_outlook && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1.5">12-24 Month Outlook</p>
+                    <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed text-sm">{data.ai_investment_outlook}</p>
+                  </div>
+                )}
+
+                {/* Fallback to narrative if new fields not available */}
+                {!data.ai_verdict && data.ai_narrative && (
+                  <p className="text-stone-700 dark:text-[#d1d5db] leading-relaxed">{data.ai_narrative}</p>
+                )}
+
+                {/* Key Signals */}
+                {data.ai_key_signals && (
+                  <div className="pt-2 border-t border-stone-100 dark:border-[#1f2937]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-2">Key Signals</p>
                     <ul className="space-y-1.5">
                       {data.ai_key_signals.map((signal, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">

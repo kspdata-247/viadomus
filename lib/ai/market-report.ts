@@ -4,41 +4,77 @@ import { ZipMarketSnapshot, MarketReportAI, DealNarrativeAI } from '@/types'
 const client = new Anthropic()
 
 export async function generateMarketReport(zip: string, data: ZipMarketSnapshot): Promise<MarketReportAI> {
-  const prompt = `You are a real estate market analyst. Analyze this market data for zip code ${zip} and return a JSON object only.
+  const grossYield = data.gross_yield ?? (data.zori_rent && data.zhvi_value ? parseFloat(((data.zori_rent * 12 / data.zhvi_value) * 100).toFixed(2)) : null)
+  const rentToIncome = data.zori_rent && data.median_household_income 
+    ? ((data.zori_rent * 12 / data.median_household_income) * 100).toFixed(1) : null
 
-Market Data:
-- Median sale price: ${data.median_sale_price ? '$' + data.median_sale_price.toLocaleString() : 'N/A'}
-- Price change YoY: ${data.median_sale_price_yoy ? data.median_sale_price_yoy + '%' : 'N/A'}
-- Median rent: ${data.median_rent ? '$' + data.median_rent : 'N/A'}
-- Vacancy rate: ${data.vacancy_rate ? data.vacancy_rate + '%' : 'N/A'}
-- Days on market: ${data.days_on_market ?? 'N/A'}
-- Months supply: ${data.months_supply ?? 'N/A'}
-- Renter %: ${data.renter_pct ? data.renter_pct + '%' : 'N/A'}
+  const prompt = `You are a senior real estate investment analyst at an institutional fund. Write a comprehensive investment brief for ${data.city ?? 'zip code'} ${zip}, ${data.state ?? ''}. Return JSON only.
+
+DATA:
+- Home value (Zillow ZHVI): ${data.zhvi_value ? '$' + data.zhvi_value.toLocaleString() : 'N/A'} | YoY: ${data.zhvi_value_yoy_pct ?? 'N/A'}%
+- Market rent (Zillow ZORI): ${data.zori_rent ? '$' + data.zori_rent : 'N/A'}/mo | YoY: ${data.zori_rent_yoy_pct ?? 'N/A'}%
+- Gross yield: ${grossYield ?? 'N/A'}%
+- Vacancy rate: ${data.vacancy_rate ?? 'N/A'}% (healthy: 5-7%)
+- Renter occupied: ${data.renter_pct ?? 'N/A'}%
+- Rent by bedroom: Studio $${data.median_rent_studio ?? 'N/A'} | 1BR $${data.median_rent_1bed ?? 'N/A'} | 2BR $${data.median_rent_2bed ?? 'N/A'} | 3BR $${data.median_rent_3bed ?? 'N/A'}
+- Population: ${data.population?.toLocaleString() ?? 'N/A'} | Median age: ${data.median_age ?? 'N/A'}
 - Median household income: ${data.median_household_income ? '$' + data.median_household_income.toLocaleString() : 'N/A'}
-- Mortgage rate: ${data.mortgage_rate ? data.mortgage_rate + '%' : 'N/A'}
-- Zillow median rent (ZORI): ${data.zori_rent ? '$' + data.zori_rent.toLocaleString() : 'N/A'}
-- Zillow rent trend YoY: ${data.zori_rent_yoy_pct !== undefined ? data.zori_rent_yoy_pct + '%' : 'N/A'}
-- Zillow home value (ZHVI): ${data.zhvi_value ? '$' + data.zhvi_value.toLocaleString() : 'N/A'}
-- Zillow home value trend YoY: ${data.zhvi_value_yoy_pct !== undefined ? data.zhvi_value_yoy_pct + '%' : 'N/A'}
-- Investment score: ${data.investment_score ?? 'N/A'}/100
+- Rent-to-income ratio: ${rentToIncome ?? 'N/A'}%
+- Unemployment: ${data.unemployment_rate ?? 'N/A'}% (${data.unemployment_month ?? 'latest'}, metro)
+- Mortgage rate: ${data.mortgage_rate ?? 'N/A'}% (30yr fixed)
+- Walk Score: ${data.walk_score ?? 'N/A'} - ${data.walk_description ?? 'N/A'}
+- Transit Score: ${data.transit_score ?? 'N/A'} - ${data.transit_description ?? 'N/A'}
+- Transit: ${data.transit_summary ?? 'N/A'}
+- Building permits: ${data.permits_latest?.toLocaleString() ?? 'N/A'} units/mo (${data.permits_metro ?? 'metro'})
+- Violent crime: ${data.violent_crime_rate ?? 'N/A'}/100k/mo (${data.state ?? ''} state level)
+- Property crime: ${data.property_crime_rate ?? 'N/A'}/100k/mo (${data.state ?? ''} state level)
 
-Return ONLY this JSON structure, no markdown, no explanation:
+Return ONLY this JSON (no markdown, no explanation):
 {
-  "headline": "one punchy sentence summarizing the market",
-  "sentiment": "bullish" or "neutral" or "bearish",
-  "narrative": "3-4 sentence paragraph with specific data points, trends, and investment implications",
-  "key_signals": ["signal 1", "signal 2", "signal 3", "signal 4"]
+  "headline": "One sentence: location + key market dynamic + investment implication",
+  "sentiment": "bullish|neutral|bearish",
+  "verdict": "2-3 sentences. Clear investment verdict: should an investor buy here? Why or why not? Reference the most important 2-3 metrics.",
+  "market_overview": "2-3 sentences on price and rent trends. Use specific YoY numbers. What is driving these trends? Where are values relative to their recent peak?",
+  "demand_analysis": "2-3 sentences on rental demand. Cover: renter percentage and what it means, rent-to-income affordability, walkability/transit impact on tenant quality, bedroom-level rent data insights.",
+  "supply_risk": "2 sentences. Vacancy rate vs 5-7% benchmark interpretation. Building permit pipeline — is new supply a threat or opportunity?",
+  "economic_context": "2 sentences. Unemployment rate interpretation, income level context, mortgage rate impact on buyer-to-renter conversion.",
+  "investment_outlook": "2-3 sentences forward-looking. Given current trends, what is the 12-24 month outlook? What catalysts could improve or worsen this market?",
+  "key_signals": [
+    "Specific metric with number and clear investment implication",
+    "Specific metric with number and clear investment implication",
+    "Specific metric with number and clear investment implication",
+    "Specific metric with number and clear investment implication",
+    "Specific metric with number and clear investment implication"
+  ]
 }`
 
-  const message = await client.messages.create({
+  let message
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',
-    max_tokens: 1024,
-    messages: [{ role: 'user', content: prompt }],
-  })
+    max_tokens: 2048,
+      messages: [{ role: 'user', content: prompt }],
+      })
+      break
+    } catch (err: any) {
+      if (err?.error?.type === 'overloaded_error' && attempt < 2) {
+        await new Promise(r => setTimeout(r, 3000 * (attempt + 1)))
+        continue
+      }
+      throw err
+    }
+  }
+  if (!message) throw new Error('Failed after retries')
 
   const text = message.content[0].type === 'text' ? message.content[0].text : ''
   const clean = text.replace(/```json|```/g, '').trim()
-  return JSON.parse(clean) as MarketReportAI
+  const parsed = JSON.parse(clean)
+  console.log('AI returned fields:', Object.keys(parsed).join(', '))
+  if (!parsed.narrative && parsed.verdict) {
+    parsed.narrative = parsed.verdict
+  }
+  return parsed as MarketReportAI
 }
 
 export async function generateDealNarrative(
@@ -68,11 +104,24 @@ Return ONLY this JSON structure, no markdown, no explanation:
   "recommendation": "buy" or "pass" or "negotiate"
 }`
 
-  const message = await client.messages.create({
+  let message
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 512,
-    messages: [{ role: 'user', content: prompt }],
-  })
+      messages: [{ role: 'user', content: prompt }],
+      })
+      break
+    } catch (err: any) {
+      if (err?.error?.type === 'overloaded_error' && attempt < 2) {
+        await new Promise(r => setTimeout(r, 3000 * (attempt + 1)))
+        continue
+      }
+      throw err
+    }
+  }
+  if (!message) throw new Error('Failed after retries')
 
   const text = message.content[0].type === 'text' ? message.content[0].text : ''
   const clean = text.replace(/```json|```/g, '').trim()

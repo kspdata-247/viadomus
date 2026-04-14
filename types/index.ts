@@ -40,6 +40,12 @@ export interface ZipMarketSnapshot {
   ai_sentiment?: 'bullish' | 'neutral' | 'bearish'
   ai_narrative?: string
   ai_key_signals?: string[]
+  ai_verdict?: string
+  ai_market_overview?: string
+  ai_demand_analysis?: string
+  ai_supply_risk?: string
+  ai_economic_context?: string
+  ai_investment_outlook?: string
   // Zillow
   zori_rent?: number
   zori_rent_yoy_pct?: number
@@ -163,6 +169,12 @@ export interface MarketReportAI {
   sentiment: 'bullish' | 'neutral' | 'bearish'
   narrative: string
   key_signals: string[]
+  verdict?: string
+  market_overview?: string
+  demand_analysis?: string
+  supply_risk?: string
+  economic_context?: string
+  investment_outlook?: string
 }
 
 export interface DealNarrativeAI {

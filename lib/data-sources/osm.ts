@@ -20,12 +20,16 @@ async function getZipCoords(zip: string): Promise<{ lat: number; lon: number; ci
     const data = await res.json()
     if (!data?.[0]) return null
     const parts = data[0].display_name.split(', ')
+    const stateMap: Record<string, string> = {"Alabama": "AL", "Alaska": "AK", "Arizona": "AZ", "Arkansas": "AR", "California": "CA", "Colorado": "CO", "Connecticut": "CT", "Delaware": "DE", "Florida": "FL", "Georgia": "GA", "Hawaii": "HI", "Idaho": "ID", "Illinois": "IL", "Indiana": "IN", "Iowa": "IA", "Kansas": "KS", "Kentucky": "KY", "Louisiana": "LA", "Maine": "ME", "Maryland": "MD", "Massachusetts": "MA", "Michigan": "MI", "Minnesota": "MN", "Mississippi": "MS", "Missouri": "MO", "Montana": "MT", "Nebraska": "NE", "Nevada": "NV", "New Hampshire": "NH", "New Jersey": "NJ", "New Mexico": "NM", "New York": "NY", "North Carolina": "NC", "North Dakota": "ND", "Ohio": "OH", "Oklahoma": "OK", "Oregon": "OR", "Pennsylvania": "PA", "Rhode Island": "RI", "South Carolina": "SC", "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "Washington": "WA", "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY", "District of Columbia": "DC"}
+    const rawState = parts[3] || ''
+    const state = stateMap[rawState] || rawState
+    const county = (parts[2] || '').replace(' County', '').replace(' Parish', '')
     return {
       lat: parseFloat(data[0].lat),
       lon: parseFloat(data[0].lon),
       city: parts[1] || '',
-      county: parts[2] || '',
-      state: parts[3] || '',
+      county,
+      state,
     }
   } catch { return null }
 }

@@ -69,10 +69,10 @@ export async function GET(req: NextRequest) {
     const lon = osm?.lon
 
     const [unemploymentData, walkScoreData, crimeData, permitsData] = await Promise.allSettled([
-      getUnemploymentRate(zip),
-      lat && lon ? getWalkScore(zip, lat, lon) : Promise.resolve(null),
-      getCrimeData(zip),
-      getBuildingPermits(zip),
+      Promise.race([getUnemploymentRate(zip), new Promise(r => setTimeout(() => r(null), 5000))]),
+      lat && lon ? Promise.race([getWalkScore(zip, lat, lon), new Promise(r => setTimeout(() => r(null), 5000))]) : Promise.resolve(null),
+      Promise.race([getCrimeData(zip), new Promise(r => setTimeout(() => r(null), 8000))]),
+      Promise.race([getBuildingPermits(zip), new Promise(r => setTimeout(() => r(null), 5000))]),
     ])
 
     const snapshot: ZipMarketSnapshot = {
@@ -143,8 +143,14 @@ export async function GET(req: NextRequest) {
       const ai = await generateMarketReport(zip, snapshot)
       snapshot.ai_headline = ai.headline
       snapshot.ai_sentiment = ai.sentiment
-      snapshot.ai_narrative = ai.narrative
+      snapshot.ai_narrative = ai.narrative || ai.verdict
       snapshot.ai_key_signals = ai.key_signals
+      snapshot.ai_verdict = ai.verdict
+      snapshot.ai_market_overview = ai.market_overview
+      snapshot.ai_demand_analysis = ai.demand_analysis
+      snapshot.ai_supply_risk = ai.supply_risk
+      snapshot.ai_economic_context = ai.economic_context
+      snapshot.ai_investment_outlook = ai.investment_outlook
     }
 
     snapshot.cached_at = new Date().toISOString()
