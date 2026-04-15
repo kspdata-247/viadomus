@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { stripe } from '@/lib/billing/stripe'
+import { getStripe } from '@/lib/billing/stripe'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PLAN_LIMITS, Plan } from '@/types'
 
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
 
   let event
   try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!)
+    event = getStripe().webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!)
   } catch (err) {
     return NextResponse.json({ error: 'Webhook signature failed' }, { status: 400 })
   }
