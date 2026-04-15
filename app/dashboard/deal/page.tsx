@@ -26,6 +26,9 @@ function SectionLabel({ children }: { children: string }) {
 
 export default function DealPage() {
   const [loading, setLoading] = useState(false)
+  const [pasteText, setPasteText] = useState('')
+  const [pasteLoading, setPasteLoading] = useState(false)
+  const [showPaste, setShowPaste] = useState(false)
   const [result, setResult] = useState<DealAnalysis | null>(null)
   const [error, setError] = useState('')
   const [form, setForm] = useState({
@@ -45,6 +48,32 @@ export default function DealPage() {
   })
 
   function set(field: string, value: string) { setForm(f => ({ ...f, [field]: value })) }
+
+  async function handleExtract() {
+    if (!pasteText.trim()) return
+    setPasteLoading(true)
+    try {
+      const res = await fetch('/api/deal/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: pasteText }),
+      })
+      const json = await res.json()
+      if (json.address) setForm(f => ({
+        ...f,
+        address: json.address || f.address,
+        purchase_price: json.purchase_price ? String(json.purchase_price) : f.purchase_price,
+        bedrooms: json.bedrooms ? String(json.bedrooms) : f.bedrooms,
+        monthly_rent: json.monthly_rent ? String(json.monthly_rent) : f.monthly_rent,
+        property_tax_annual: json.property_tax_annual ? String(json.property_tax_annual) : f.property_tax_annual,
+        down_payment_pct: json.down_payment_pct ? String(json.down_payment_pct) : f.down_payment_pct,
+        interest_rate: json.interest_rate ? String(json.interest_rate) : f.interest_rate,
+      }))
+      setShowPaste(false)
+      setPasteText('')
+    } catch {}
+    finally { setPasteLoading(false) }
+  }
 
   async function handleAnalyse() {
     if (!form.address || !form.purchase_price) { setError('Address and purchase price are required'); return }
@@ -107,6 +136,28 @@ export default function DealPage() {
       <Card className="mb-6">
         <CardHeader><CardTitle>Property Details</CardTitle></CardHeader>
         <CardContent className="space-y-4">
+          {/* Paste listing */}
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-stone-500 dark:text-[#6b7280]">Have a listing? Paste it and we'll extract the details automatically.</p>
+            <button onClick={() => setShowPaste(s => !s)}
+              className="text-xs font-medium text-[#3b82f6] hover:underline shrink-0 ml-3">
+              {showPaste ? 'Hide' : '+ Paste listing'}
+            </button>
+          </div>
+          {showPaste && (
+            <div className="space-y-2">
+              <textarea
+                className="w-full h-32 text-sm p-3 rounded-lg border border-stone-200 dark:border-[#1f2937] bg-white dark:bg-[#0d1117] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#3b82f6] resize-none"
+                placeholder="Paste any listing text, Zillow description, address, or property details here..."
+                value={pasteText}
+                onChange={e => setPasteText(e.target.value)}
+              />
+              <Button onClick={handleExtract} loading={pasteLoading} size="sm">
+                Extract Details
+              </Button>
+            </div>
+          )}
+
           <Input label="Property Address" placeholder="123 Main St, Columbus, OH 43215"
             value={form.address} onChange={e => set('address', e.target.value)} />
 
