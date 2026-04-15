@@ -134,8 +134,16 @@ export interface DealAnalysis {
   // AI
   ai_summary?: string
   ai_risks?: string[]
-  ai_recommendation?: 'buy' | 'pass' | 'negotiate'
+  ai_recommendation?: 'buy' | 'pass' | 'negotiate' | string
   created_at?: string
+  bedrooms?: number
+  monthly_capex?: number
+  dscr?: number
+  ai_verdict?: string
+  ai_market_context?: string
+  ai_deal_assessment?: string
+  ai_cashflow_analysis?: string
+  ai_upsides?: string[]
 }
 
 export interface RentCastMarketResponse {
