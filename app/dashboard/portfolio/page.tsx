@@ -13,8 +13,24 @@ export default function PortfolioPage() {
   const [sortKey, setSortKey] = useState<SortKey>('gross_yield')
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
   const [removing, setRemoving] = useState<string | null>(null)
+  const [insight, setInsight] = useState<any>(null)
+  const [insightLoading, setInsightLoading] = useState(false)
 
   useEffect(() => { loadPortfolio() }, [])
+  useEffect(() => { if (markets.length >= 2) { fetchInsight(markets) } else { setInsight(null) } }, [markets])
+
+  async function fetchInsight(mks: any[]) {
+    setInsightLoading(true)
+    try {
+      const res = await fetch('/api/portfolio/insight', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markets: mks }),
+      })
+      const json = await res.json()
+      setInsight(json)
+    } catch {} finally { setInsightLoading(false) }
+  }
 
   async function loadPortfolio() {
     setLoading(true)
@@ -128,6 +144,54 @@ export default function PortfolioPage() {
               </p>
             </CardContent></Card>
           </div>
+
+          {/* Portfolio Insight */}
+          {(insightLoading || insight) && (
+            <Card className={`border-l-4 ${insight?.highest_risk ? 'border-[#3b82f6]' : 'border-stone-200 dark:border-[#1f2937]'}`}>
+              <CardContent className="pt-4">
+                {insightLoading ? (
+                  <div className="flex items-center gap-2 text-sm text-stone-500 dark:text-[#6b7280]">
+                    <div className="w-4 h-4 border-2 border-[#3b82f6] border-t-transparent rounded-full animate-spin" />
+                    Analysing your portfolio...
+                  </div>
+                ) : insight && (
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-2">
+                      <Briefcase className="w-4 h-4 text-[#3b82f6] shrink-0 mt-0.5" />
+                      <p className="text-sm font-semibold text-stone-900 dark:text-white">{insight.headline}</p>
+                    </div>
+                    <p className="text-sm text-stone-600 dark:text-[#9ca3af] leading-relaxed">{insight.analysis}</p>
+                    <div className="grid grid-cols-3 gap-3 pt-1">
+                      {insight.best_yield && (
+                        <div className="bg-emerald-50 dark:bg-emerald-500/5 rounded-lg p-2.5 border border-emerald-100 dark:border-emerald-500/10">
+                          <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Best Yield</p>
+                          <p className="text-sm font-bold text-stone-900 dark:text-white">{insight.best_yield}</p>
+                        </div>
+                      )}
+                      {insight.best_growth && (
+                        <div className="bg-blue-50 dark:bg-blue-500/5 rounded-lg p-2.5 border border-blue-100 dark:border-blue-500/10">
+                          <p className="text-xs text-[#3b82f6] font-medium">Best Growth</p>
+                          <p className="text-sm font-bold text-stone-900 dark:text-white">{insight.best_growth}</p>
+                        </div>
+                      )}
+                      {insight.highest_risk && (
+                        <div className="bg-amber-50 dark:bg-amber-500/5 rounded-lg p-2.5 border border-amber-100 dark:border-amber-500/10">
+                          <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">Watch Risk</p>
+                          <p className="text-sm font-bold text-stone-900 dark:text-white">{insight.highest_risk}</p>
+                        </div>
+                      )}
+                    </div>
+                    {insight.action && (
+                      <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3 border border-stone-100 dark:border-[#1f2937]">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280] mb-1">Recommended Action</p>
+                        <p className="text-sm text-stone-700 dark:text-[#d1d5db]">{insight.action}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Comparison Table */}
           <Card>
