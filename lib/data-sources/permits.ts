@@ -54,8 +54,10 @@ export interface PermitData {
   latest_permits: number
   latest_date: string
   metro_name: string
-  trend: number[] 
+  trend: number[]
   trend_dates: string[]
+  national_trend?: number[]
+  national_latest?: number
 }
 
 export async function getBuildingPermits(zip: string): Promise<PermitData | null> {
@@ -77,12 +79,30 @@ export async function getBuildingPermits(zip: string): Promise<PermitData | null
     const trend = obs.slice(0, 12).reverse().map((o: any) => Math.round(parseFloat(o.value)))
     const trend_dates = obs.slice(0, 12).reverse().map((o: any) => o.date.substring(0, 7))
 
+    // Fetch national permits for comparison
+    let national_trend: number[] = []
+    let national_latest = 0
+    try {
+      const natUrl = 'https://api.stlouisfed.org/fred/series/observations?series_id=PERMIT&api_key=' + process.env.FRED_API_KEY + '&file_type=json&sort_order=desc&limit=13'
+      const natRes = await fetch(natUrl)
+      const natData = await natRes.json()
+      const natObs = natData?.observations?.filter((o: any) => o.value !== '.') || []
+      // National is in thousands, normalize to same scale as local by ratio
+      const natLatest = parseFloat(natObs[0]?.value) * 1000
+      const localLatest = Math.round(parseFloat(latest.value))
+      const ratio = localLatest / natLatest
+      national_trend = natObs.slice(0, 12).reverse().map((o: any) => Math.round(parseFloat(o.value) * 1000 * ratio))
+      national_latest = Math.round(natLatest)
+    } catch {}
+
     return {
       latest_permits: Math.round(parseFloat(latest.value)),
       latest_date: latest.date.substring(0, 7),
       metro_name: config.name,
       trend,
       trend_dates,
+      national_trend,
+      national_latest,
     }
   } catch { return null }
 }

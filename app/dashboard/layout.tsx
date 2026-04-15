@@ -1,16 +1,17 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart2, Home, CreditCard, LogOut, TrendingUp } from 'lucide-react'
+import { BarChart2, Globe, CreditCard, LogOut, TrendingUp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 const nav = [
-  { href: '/dashboard/market', label: 'Market Reports', icon: TrendingUp },
-  { href: '/dashboard/deal',   label: 'Deal Analyser',  icon: BarChart2 },
-  { href: '/dashboard/billing',label: 'Billing',        icon: CreditCard },
+  { href: '/dashboard/overview', label: 'National Overview', icon: Globe },
+  { href: '/dashboard/market',   label: 'Market Reports',    icon: TrendingUp },
+  { href: '/dashboard/deal',     label: 'Deal Analyser',     icon: BarChart2 },
+  { href: '/dashboard/billing',  label: 'Billing',           icon: CreditCard },
 ]
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

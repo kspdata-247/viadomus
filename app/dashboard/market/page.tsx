@@ -146,6 +146,8 @@ export default function MarketPage() {
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
   const [error, setError] = useState('')
   const [comparables, setComparables] = useState<any[]>([])
+  const [national, setNational] = useState<any>(null)
+  const [historical, setHistorical] = useState<any>(null)
 
   async function searchZip(newZip: string) {
     setZip(newZip)
@@ -172,6 +174,14 @@ export default function MarketPage() {
       if (!res.ok) { setError(json.error || 'Failed to load market data'); return }
       setData(json)
       // Fetch comparable markets
+      fetch('/api/historical?zip=' + zip)
+        .then(r => r.json())
+        .then(d => setHistorical(d))
+        .catch(() => {})
+      fetch('/api/national')
+        .then(r => r.json())
+        .then(d => setNational(d))
+        .catch(() => {})
       fetch('/api/comparables?zip=' + zip)
         .then(r => r.json())
         .then(d => setComparables(d.comparables || []))
@@ -559,12 +569,113 @@ export default function MarketPage() {
                     {data.permits_trend[data.permits_trend.length-1] > data.permits_trend[0] ? '↑' : '↓'} Supply pipeline
                   </div>
                 </div>
-                <HistoryChart
-                  values={data.permits_trend}
-                  labels={data.permits_trend_dates}
-                  color="#3b82f6"
-                />
+                {(() => {
+                  const chartData = data.permits_trend!.map((v, i) => ({
+                    label: data.permits_trend_dates![i] || '',
+                    value: v,
+                    national: data.permits_national_trend?.[i] ?? null,
+                  }))
+                  return (
+                    <ResponsiveContainer width="100%" height={100}>
+                      <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                        <XAxis dataKey="label" tick={{ fontSize: 9, fill: '#9ca3af' }} tickLine={false}
+                          interval={Math.floor(chartData.length / 4)} axisLine={false} />
+                        <YAxis hide domain={['auto', 'auto']} />
+                        <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6, border: '1px solid #e5e7eb', padding: '4px 8px', background: '#fff', color: '#111' }}
+                          formatter={(v: any, name: any) => [Number(v).toLocaleString(), name === 'value' ? data.permits_metro : 'US (scaled)']} />
+                        <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={2} dot={false} />
+                        {data.permits_national_trend && <Line type="monotone" dataKey="national" stroke="#9ca3af" strokeWidth={1.5} strokeDasharray="4 2" dot={false} />}
+                      </LineChart>
+                    </ResponsiveContainer>
+                  )
+                })()}
+                <div className="flex items-center gap-4 mt-1 text-xs text-stone-400 dark:text-[#4b5563]">
+                  <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#3b82f6] inline-block"></span>{data.permits_metro?.split(',')[0]}</span>
+                  <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-stone-400 inline-block"></span>US scaled</span>
+                </div>
                 <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">12-month permit trend · new residential units authorized</p>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* ── HISTORICAL PERFORMANCE ── */}
+          {historical?.value_history?.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  Historical Performance vs National
+                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Indexed to 100 · Zillow</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3 border border-stone-100 dark:border-[#1f2937]">
+                    <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Home Value Growth ({historical.value_history[0]?.date} → now)</p>
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <p className={`text-xl font-bold ${historical.value_total_local >= historical.value_total_us ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                          +{historical.value_total_local}%
+                        </p>
+                        <p className="text-xs text-stone-400 dark:text-[#4b5563]">This market</p>
+                      </div>
+                      <div className="text-stone-300 dark:text-[#374151] text-lg">vs</div>
+                      <div>
+                        <p className="text-xl font-bold text-stone-500 dark:text-[#6b7280]">+{historical.value_total_us}%</p>
+                        <p className="text-xs text-stone-400 dark:text-[#4b5563]">US average</p>
+                      </div>
+                    </div>
+                  </div>
+                  {historical.rent_history?.length > 0 && (
+                    <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3 border border-stone-100 dark:border-[#1f2937]">
+                      <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Rent Growth ({historical.rent_history[0]?.date} → now)</p>
+                      <div className="flex items-center gap-4">
+                        <div>
+                          <p className={`text-xl font-bold ${historical.rent_total_local >= historical.rent_total_us ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                            +{historical.rent_total_local}%
+                          </p>
+                          <p className="text-xs text-stone-400 dark:text-[#4b5563]">This market</p>
+                        </div>
+                        <div className="text-stone-300 dark:text-[#374151] text-lg">vs</div>
+                        <div>
+                          <p className="text-xl font-bold text-stone-500 dark:text-[#6b7280]">+{historical.rent_total_us}%</p>
+                          <p className="text-xs text-stone-400 dark:text-[#4b5563]">US average</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-2 font-medium">Home Value Index (Base 100)</p>
+                <ResponsiveContainer width="100%" height={140}>
+                  <LineChart data={historical.value_history} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                    <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#9ca3af' }} tickLine={false}
+                      interval={Math.floor(historical.value_history.length / 5)} axisLine={false} />
+                    <YAxis hide domain={['auto', 'auto']} />
+                    <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6, border: '1px solid #e5e7eb', padding: '4px 8px', background: '#fff', color: '#111' }}
+                      formatter={(v: any, name: any) => [Number(v).toFixed(1), name === 'local_indexed' ? 'This Market' : 'US Average']} />
+                    <Line type="monotone" dataKey="local_indexed" stroke="#3b82f6" strokeWidth={2} dot={false} name="local_indexed" />
+                    <Line type="monotone" dataKey="us_indexed" stroke="#9ca3af" strokeWidth={1.5} strokeDasharray="4 2" dot={false} name="us_indexed" />
+                  </LineChart>
+                </ResponsiveContainer>
+                {historical.rent_history?.length > 0 && (
+                  <>
+                    <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-2 font-medium mt-4">Rent Index (Base 100)</p>
+                    <ResponsiveContainer width="100%" height={120}>
+                      <LineChart data={historical.rent_history} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                        <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#9ca3af' }} tickLine={false}
+                          interval={Math.floor(historical.rent_history.length / 5)} axisLine={false} />
+                        <YAxis hide domain={['auto', 'auto']} />
+                        <Tooltip contentStyle={{ fontSize: 11, borderRadius: 6, border: '1px solid #e5e7eb', padding: '4px 8px', background: '#fff', color: '#111' }}
+                          formatter={(v: any, name: any) => [Number(v).toFixed(1), name === 'local_indexed' ? 'This Market' : 'US Average']} />
+                        <Line type="monotone" dataKey="local_indexed" stroke="#10b981" strokeWidth={2} dot={false} name="local_indexed" />
+                        <Line type="monotone" dataKey="us_indexed" stroke="#9ca3af" strokeWidth={1.5} strokeDasharray="4 2" dot={false} name="us_indexed" />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </>
+                )}
+                <div className="flex items-center gap-4 mt-2 text-xs text-stone-400 dark:text-[#4b5563]">
+                  <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-[#3b82f6] inline-block"></span>This Market</span>
+                  <span className="flex items-center gap-1"><span className="w-4 h-0.5 bg-stone-400 inline-block" style={{borderTop:'1.5px dashed'}}></span>US Average</span>
+                </div>
               </CardContent>
             </Card>
           )}
@@ -579,7 +690,98 @@ export default function MarketPage() {
             </div>
             <div className="grid grid-cols-2 gap-4 mt-4">
 
-              <PlaceholderCard title="Market Comparison" description="Compare this zip against similar markets by score and yield" badge="Coming soon" />
+              {national && data ? (
+                <Card>
+                  <CardHeader><CardTitle>vs National Averages <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Zillow · BLS · FRED · {new Date(national.fetched_at).toLocaleDateString('en-US',{month:'short',year:'numeric'})}</span></CardTitle></CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {[
+                        {
+                          label: 'Home Value',
+                          local: data.zhvi_value ? formatCurrency(data.zhvi_value) : '—',
+                          national: formatCurrency(national.median_home_value),
+                          diff: data.zhvi_value ? ((data.zhvi_value / national.median_home_value - 1) * 100).toFixed(1) : null,
+                          localTrend: data.zhvi_value_yoy_pct,
+                          nationalTrend: national.value_yoy,
+                        },
+                        {
+                          label: 'Market Rent',
+                          local: data.zori_rent ? formatCurrency(data.zori_rent) + '/mo' : '—',
+                          national: formatCurrency(national.median_rent) + '/mo',
+                          diff: data.zori_rent ? ((data.zori_rent / national.median_rent - 1) * 100).toFixed(1) : null,
+                          localTrend: data.zori_rent_yoy_pct,
+                          nationalTrend: national.rent_yoy,
+                        },
+                        {
+                          label: 'Vacancy Rate',
+                          local: data.vacancy_rate ? formatPct(data.vacancy_rate) : '—',
+                          national: formatPct(national.vacancy_rate),
+                          diff: data.vacancy_rate ? (data.vacancy_rate - national.vacancy_rate).toFixed(1) : null,
+                          diffUnit: 'pp',
+                          lowerIsBetter: true,
+                        },
+                        {
+                          label: 'Unemployment',
+                          local: data.unemployment_rate ? data.unemployment_rate + '%' : '—',
+                          national: national.unemployment_rate + '%',
+                          diff: data.unemployment_rate ? (data.unemployment_rate - national.unemployment_rate).toFixed(1) : null,
+                          diffUnit: 'pp',
+                          lowerIsBetter: true,
+                        },
+                        {
+                          label: 'Walk Score',
+                          local: data.walk_score ? String(data.walk_score) : '—',
+                          national: String(national.avg_walk_score),
+                          diff: data.walk_score ? (data.walk_score - national.avg_walk_score).toFixed(0) : null,
+                          diffUnit: 'pts',
+                          lowerIsBetter: false,
+                        },
+                        {
+                          label: 'Gross Yield',
+                          local: data.gross_yield ? data.gross_yield + '%' : '—',
+                          national: '5.1%',
+                          diff: data.gross_yield ? (data.gross_yield - 5.1).toFixed(2) : null,
+                          diffUnit: 'pp',
+                          lowerIsBetter: false,
+                        },
+                      ].map(({ label, local, national: nat, diff, diffUnit, lowerIsBetter, localTrend, nationalTrend }) => {
+                        const diffNum = diff ? parseFloat(diff) : 0
+                        const isGood = lowerIsBetter !== undefined
+                          ? (lowerIsBetter ? diffNum < 0 : diffNum > 0)
+                          : null
+                        return (
+                          <div key={label} className="grid grid-cols-4 gap-2 py-2 border-b border-stone-100 dark:border-[#1f2937] last:border-0 items-center">
+                            <span className="text-xs text-stone-500 dark:text-[#6b7280]">{label}</span>
+                            <div className="text-right">
+                              <span className="text-sm font-semibold text-stone-900 dark:text-white">{local}</span>
+                              {localTrend !== undefined && <span className={`block text-xs ${localTrend >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>{localTrend > 0 ? '+' : ''}{localTrend}% YoY</span>}
+                            </div>
+                            <div className="text-right">
+                              <span className="text-xs text-stone-400 dark:text-[#4b5563]">{nat}</span>
+                              {nationalTrend !== undefined && <span className={`block text-xs ${nationalTrend >= 0 ? 'text-emerald-500' : 'text-red-400'}`}>{nationalTrend > 0 ? '+' : ''}{nationalTrend}% YoY</span>}
+                            </div>
+                            <div className="text-right">
+                              {diff && (
+                                <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${isGood === true ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : isGood === false ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-400' : 'bg-stone-100 dark:bg-[#1f2937] text-stone-500 dark:text-[#6b7280]'}`}>
+                                  {diffNum > 0 ? '+' : ''}{diff}{diffUnit ?? '%'}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 mt-2 pt-1">
+                      <span className="text-xs text-stone-400 dark:text-[#4b5563]"></span>
+                      <span className="text-xs text-stone-400 dark:text-[#4b5563] text-right">This Market</span>
+                      <span className="text-xs text-stone-400 dark:text-[#4b5563] text-right">US Average</span>
+                      <span className="text-xs text-stone-400 dark:text-[#4b5563] text-right">Difference</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <PlaceholderCard title="National Benchmarks" description="Loading national averages..." badge="Zillow · BLS · FRED" />
+              )}
             </div>
           </div>
 

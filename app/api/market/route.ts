@@ -68,11 +68,14 @@ export async function GET(req: NextRequest) {
     const lat = osm?.lat
     const lon = osm?.lon
 
+    const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T | null> =>
+      Promise.race([p, new Promise<null>(r => setTimeout(() => r(null), ms))])
+
     const [unemploymentData, walkScoreData, crimeData, permitsData] = await Promise.allSettled([
-      Promise.race([getUnemploymentRate(zip), new Promise(r => setTimeout(() => r(null), 5000))]),
-      lat && lon ? Promise.race([getWalkScore(zip, lat, lon), new Promise(r => setTimeout(() => r(null), 5000))]) : Promise.resolve(null),
-      Promise.race([getCrimeData(zip), new Promise(r => setTimeout(() => r(null), 8000))]),
-      Promise.race([getBuildingPermits(zip), new Promise(r => setTimeout(() => r(null), 5000))]),
+      withTimeout(getUnemploymentRate(zip), 5000),
+      lat && lon ? withTimeout(getWalkScore(zip, lat, lon), 5000) : Promise.resolve(null),
+      withTimeout(getCrimeData(zip), 8000),
+      withTimeout(getBuildingPermits(zip), 5000),
     ])
 
     const snapshot: ZipMarketSnapshot = {
@@ -128,6 +131,8 @@ export async function GET(req: NextRequest) {
       permits_metro: permitsData.status === 'fulfilled' ? permitsData.value?.metro_name ?? undefined : undefined,
       permits_trend: permitsData.status === 'fulfilled' ? permitsData.value?.trend ?? undefined : undefined,
       permits_trend_dates: permitsData.status === 'fulfilled' ? permitsData.value?.trend_dates ?? undefined : undefined,
+      permits_national_trend: permitsData.status === 'fulfilled' ? permitsData.value?.national_trend ?? undefined : undefined,
+      permits_national_latest: permitsData.status === 'fulfilled' ? permitsData.value?.national_latest ?? undefined : undefined,
       // Crime
       violent_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.violent_crime_rate ?? undefined : undefined,
       property_crime_rate: crimeData.status === 'fulfilled' ? crimeData.value?.property_crime_rate ?? undefined : undefined,

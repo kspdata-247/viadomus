@@ -96,6 +96,8 @@ export interface ZipMarketSnapshot {
   permits_metro?: string
   permits_trend?: number[]
   permits_trend_dates?: string[]
+  permits_national_trend?: number[]
+  permits_national_latest?: number
   // Gross yield
   gross_yield?: number
   cached_at?: string
@@ -195,4 +197,16 @@ export const PLAN_PRICES: Record<Plan, number> = {
   starter: 199,
   growth:  299,
   pro:     499,
+}
+
+export interface NationalBenchmarks {
+  median_rent: number
+  rent_yoy: number
+  median_home_value: number
+  value_yoy: number
+  vacancy_rate: number
+  unemployment_rate: number
+  avg_walk_score: number
+  rent_to_income_pct: number
+  fetched_at: string
 }
