@@ -51,6 +51,7 @@ Return ONLY this JSON (no markdown, no explanation):
   let message
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      const client = getClient()
       message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 2048,
@@ -107,6 +108,7 @@ Return ONLY this JSON structure, no markdown, no explanation:
   let message
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      const client = getClient()
       message = await client.messages.create({
     model: 'claude-sonnet-4-20250514',
     max_tokens: 512,
