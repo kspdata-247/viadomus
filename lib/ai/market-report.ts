@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { ZipMarketSnapshot, MarketReportAI, DealNarrativeAI } from '@/types'
 
-const client = new Anthropic()
+const getClient = () => new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 export async function generateMarketReport(zip: string, data: ZipMarketSnapshot): Promise<MarketReportAI> {
   const grossYield = data.gross_yield ?? (data.zori_rent && data.zhvi_value ? parseFloat(((data.zori_rent * 12 / data.zhvi_value) * 100).toFixed(2)) : null)
