@@ -1,88 +1,3 @@
-// FRED Building Permits series IDs by metro/county
-// Format: state_prefix -> { county_series, metro_series, metro_name }
-const ZIP_TO_PERMITS: Record<string, { series: string; name: string }> = {
-  // Ohio
-  '43': { series: 'COLU139BPPRIVSA', name: 'Columbus, OH MSA' },
-  '44': { series: 'COLU139BPPRIVSA', name: 'Columbus, OH MSA' },
-  '45': { series: 'COLU139BPPRIVSA', name: 'Columbus, OH MSA' },
-  // Texas
-  '78': { series: 'AUST148BPPRIVSA', name: 'Austin, TX MSA' },
-  '77': { series: 'HOUS126BPPRIVSA', name: 'Houston, TX MSA' },
-  '75': { series: 'DALL119BPPRIVSA', name: 'Dallas, TX MSA' },
-  '76': { series: 'DALL119BPPRIVSA', name: 'Dallas, TX MSA' },
-  // Tennessee
-  '37': { series: 'NASH148BPPRIVSA', name: 'Nashville, TN MSA' },
-  // Arizona
-  '85': { series: 'PHOE149BPPRIVSA', name: 'Phoenix, AZ MSA' },
-  '86': { series: 'PHOE149BPPRIVSA', name: 'Phoenix, AZ MSA' },
-  // Colorado
-  '80': { series: 'DENV119BPPRIVSA', name: 'Denver, CO MSA' },
-  '81': { series: 'DENV119BPPRIVSA', name: 'Denver, CO MSA' },
-  // Georgia
-  '30': { series: 'ATLA112BPPRIVSA', name: 'Atlanta, GA MSA' },
-  '31': { series: 'ATLA112BPPRIVSA', name: 'Atlanta, GA MSA' },
-  // North Carolina
-  '27': { series: 'RALE149BPPRIVSA', name: 'Raleigh, NC MSA' },
-  '28': { series: 'CHAR149BPPRIVSA', name: 'Charlotte, NC MSA' },
-  // Florida
-  '32': { series: 'JACK149BPPRIVSA', name: 'Jacksonville, FL MSA' },
-  '33': { series: 'MIAM133BPPRIVSA', name: 'Miami, FL MSA' },
-  '34': { series: 'MIAM133BPPRIVSA', name: 'Miami, FL MSA' },
-  // New York
-  '10': { series: 'NEWY636BPPRIVSA', name: 'New York, NY MSA' },
-  '11': { series: 'NEWY636BPPRIVSA', name: 'New York, NY MSA' },
-  // California
-  '90': { series: 'LOSA148BPPRIVSA', name: 'Los Angeles, CA MSA' },
-  '91': { series: 'LOSA148BPPRIVSA', name: 'Los Angeles, CA MSA' },
-  '92': { series: 'SAND148BPPRIVSA', name: 'San Diego, CA MSA' },
-  '94': { series: 'SANF148BPPRIVSA', name: 'San Francisco, CA MSA' },
-  '95': { series: 'SANF148BPPRIVSA', name: 'San Francisco, CA MSA' },
-  // Illinois
-  '60': { series: 'CHIC148BPPRIVSA', name: 'Chicago, IL MSA' },
-  '61': { series: 'CHIC148BPPRIVSA', name: 'Chicago, IL MSA' },
-  // Washington
-  '98': { series: 'SEAT148BPPRIVSA', name: 'Seattle, WA MSA' },
-  // Oregon
-  '97': { series: 'PORT148BPPRIVSA', name: 'Portland, OR MSA' },
-  // Nevada
-  '89': { series: 'LASV148BPPRIVSA', name: 'Las Vegas, NV MSA' },
-  // Utah
-  '84': { series: 'SALT148BPPRIVSA', name: 'Salt Lake City, UT MSA' },
-  // Missouri
-  '63': { series: 'STLO148BPPRIVSA', name: 'St. Louis, MO MSA' },
-  '64': { series: 'KANS148BPPRIVSA', name: 'Kansas City, MO MSA' },
-  // Indiana
-  '46': { series: 'INDI148BPPRIVSA', name: 'Indianapolis, IN MSA' },
-  // Wisconsin
-  '53': { series: 'MILW148BPPRIVSA', name: 'Milwaukee, WI MSA' },
-  // Pennsylvania
-  '19': { series: 'PHIL148BPPRIVSA', name: 'Philadelphia, PA MSA' },
-  '15': { series: 'PITT148BPPRIVSA', name: 'Pittsburgh, PA MSA' },
-  // Maryland/DC
-  '20': { series: 'WASH148BPPRIVSA', name: 'Washington, DC MSA' },
-  '21': { series: 'BALT148BPPRIVSA', name: 'Baltimore, MD MSA' },
-  // Virginia
-  '22': { series: 'WASH148BPPRIVSA', name: 'Washington, DC MSA' },
-  '23': { series: 'RICH148BPPRIVSA', name: 'Richmond, VA MSA' },
-  // South Carolina
-  '29': { series: 'CHAR149BPPRIVSA', name: 'Charlotte, NC MSA' },
-  // Alabama
-  '35': { series: 'BIRM148BPPRIVSA', name: 'Birmingham, AL MSA' },
-  // Louisiana
-  '70': { series: 'NEWO148BPPRIVSA', name: 'New Orleans, LA MSA' },
-  // Oklahoma
-  '73': { series: 'OKLA148BPPRIVSA', name: 'Oklahoma City, OK MSA' },
-  '74': { series: 'TULS148BPPRIVSA', name: 'Tulsa, OK MSA' },
-  // Kansas
-  '66': { series: 'KANS148BPPRIVSA', name: 'Kansas City, MO MSA' },
-  // Nebraska
-  '68': { series: 'OMAH148BPPRIVSA', name: 'Omaha, NE MSA' },
-  // Michigan
-  '48': { series: 'DETR148BPPRIVSA', name: 'Detroit, MI MSA' },
-  // Minnesota
-  '55': { series: 'MINN148BPPRIVSA', name: 'Minneapolis, MN MSA' },
-}
-
 export interface PermitData {
   latest_permits: number
   latest_date: string
@@ -93,16 +8,113 @@ export interface PermitData {
   national_latest?: number
 }
 
-// Fallback: use national permits data scaled by population
-const NATIONAL_SERIES = { series: 'PERMIT', name: 'National Average' }
+const ZIP_PREFIX_TO_STATE: Record<string, { series: string; name: string }> = {
+  '01': { series: 'MABPPRIVSA', name: 'Massachusetts' },
+  '02': { series: 'MABPPRIVSA', name: 'Massachusetts' },
+  '03': { series: 'NHBPPRIVSA', name: 'New Hampshire' },
+  '04': { series: 'MEBPPRIVSA', name: 'Maine' },
+  '05': { series: 'VTBPPRIVSA', name: 'Vermont' },
+  '06': { series: 'CTBPPRIVSA', name: 'Connecticut' },
+  '07': { series: 'NJBPPRIVSA', name: 'New Jersey' },
+  '08': { series: 'NJBPPRIVSA', name: 'New Jersey' },
+  '10': { series: 'NYBPPRIVSA', name: 'New York' },
+  '11': { series: 'NYBPPRIVSA', name: 'New York' },
+  '12': { series: 'NYBPPRIVSA', name: 'New York' },
+  '13': { series: 'NYBPPRIVSA', name: 'New York' },
+  '14': { series: 'NYBPPRIVSA', name: 'New York' },
+  '15': { series: 'PABPPRIVSA', name: 'Pennsylvania' },
+  '16': { series: 'PABPPRIVSA', name: 'Pennsylvania' },
+  '17': { series: 'PABPPRIVSA', name: 'Pennsylvania' },
+  '18': { series: 'PABPPRIVSA', name: 'Pennsylvania' },
+  '19': { series: 'DEBPPRIVSA', name: 'Delaware' },
+  '20': { series: 'MDBPPRIVSA', name: 'Maryland' },
+  '21': { series: 'MDBPPRIVSA', name: 'Maryland' },
+  '22': { series: 'VABPPRIVSA', name: 'Virginia' },
+  '23': { series: 'VABPPRIVSA', name: 'Virginia' },
+  '24': { series: 'VABPPRIVSA', name: 'Virginia' },
+  '25': { series: 'WVBPPRIVSA', name: 'West Virginia' },
+  '26': { series: 'WVBPPRIVSA', name: 'West Virginia' },
+  '27': { series: 'NCBPPRIVSA', name: 'North Carolina' },
+  '28': { series: 'NCBPPRIVSA', name: 'North Carolina' },
+  '29': { series: 'SCBPPRIVSA', name: 'South Carolina' },
+  '30': { series: 'GABPPRIVSA', name: 'Georgia' },
+  '31': { series: 'GABPPRIVSA', name: 'Georgia' },
+  '32': { series: 'FLBPPRIVSA', name: 'Florida' },
+  '33': { series: 'FLBPPRIVSA', name: 'Florida' },
+  '34': { series: 'FLBPPRIVSA', name: 'Florida' },
+  '35': { series: 'ALBPPRIVSA', name: 'Alabama' },
+  '36': { series: 'ALBPPRIVSA', name: 'Alabama' },
+  '37': { series: 'TNBPPRIVSA', name: 'Tennessee' },
+  '38': { series: 'TNBPPRIVSA', name: 'Tennessee' },
+  '39': { series: 'MSBPPRIVSA', name: 'Mississippi' },
+  '40': { series: 'KYBPPRIVSA', name: 'Kentucky' },
+  '41': { series: 'KYBPPRIVSA', name: 'Kentucky' },
+  '42': { series: 'KYBPPRIVSA', name: 'Kentucky' },
+  '43': { series: 'OHBPPRIVSA', name: 'Ohio' },
+  '44': { series: 'OHBPPRIVSA', name: 'Ohio' },
+  '45': { series: 'OHBPPRIVSA', name: 'Ohio' },
+  '46': { series: 'INBPPRIVSA', name: 'Indiana' },
+  '47': { series: 'INBPPRIVSA', name: 'Indiana' },
+  '48': { series: 'MIBPPRIVSA', name: 'Michigan' },
+  '49': { series: 'MIBPPRIVSA', name: 'Michigan' },
+  '50': { series: 'IABPPRIVSA', name: 'Iowa' },
+  '51': { series: 'IABPPRIVSA', name: 'Iowa' },
+  '52': { series: 'IABPPRIVSA', name: 'Iowa' },
+  '53': { series: 'WIBPPRIVSA', name: 'Wisconsin' },
+  '54': { series: 'WIBPPRIVSA', name: 'Wisconsin' },
+  '55': { series: 'MNBPPRIVSA', name: 'Minnesota' },
+  '56': { series: 'MNBPPRIVSA', name: 'Minnesota' },
+  '57': { series: 'SDBPPRIVSA', name: 'South Dakota' },
+  '58': { series: 'NDBPPRIVSA', name: 'North Dakota' },
+  '59': { series: 'MTBPPRIVSA', name: 'Montana' },
+  '60': { series: 'ILBPPRIVSA', name: 'Illinois' },
+  '61': { series: 'ILBPPRIVSA', name: 'Illinois' },
+  '62': { series: 'ILBPPRIVSA', name: 'Illinois' },
+  '63': { series: 'MOBPPRIVSA', name: 'Missouri' },
+  '64': { series: 'MOBPPRIVSA', name: 'Missouri' },
+  '65': { series: 'MOBPPRIVSA', name: 'Missouri' },
+  '66': { series: 'KSBPPRIVSA', name: 'Kansas' },
+  '67': { series: 'KSBPPRIVSA', name: 'Kansas' },
+  '68': { series: 'NEBPPRIVSA', name: 'Nebraska' },
+  '69': { series: 'NEBPPRIVSA', name: 'Nebraska' },
+  '70': { series: 'LABPPRIVSA', name: 'Louisiana' },
+  '71': { series: 'LABPPRIVSA', name: 'Louisiana' },
+  '72': { series: 'ARBPPRIVSA', name: 'Arkansas' },
+  '73': { series: 'OKBPPRIVSA', name: 'Oklahoma' },
+  '74': { series: 'OKBPPRIVSA', name: 'Oklahoma' },
+  '75': { series: 'TXBPPRIVSA', name: 'Texas' },
+  '76': { series: 'TXBPPRIVSA', name: 'Texas' },
+  '77': { series: 'TXBPPRIVSA', name: 'Texas' },
+  '78': { series: 'TXBPPRIVSA', name: 'Texas' },
+  '79': { series: 'TXBPPRIVSA', name: 'Texas' },
+  '80': { series: 'COBPPRIVSA', name: 'Colorado' },
+  '81': { series: 'COBPPRIVSA', name: 'Colorado' },
+  '82': { series: 'WYBPPRIVSA', name: 'Wyoming' },
+  '83': { series: 'IDBPPRIVSA', name: 'Idaho' },
+  '84': { series: 'UTBPPRIVSA', name: 'Utah' },
+  '85': { series: 'AZBPPRIVSA', name: 'Arizona' },
+  '86': { series: 'AZBPPRIVSA', name: 'Arizona' },
+  '87': { series: 'NMBPPRIVSA', name: 'New Mexico' },
+  '88': { series: 'NVBPPRIVSA', name: 'Nevada' },
+  '89': { series: 'NVBPPRIVSA', name: 'Nevada' },
+  '90': { series: 'CABPPRIVSA', name: 'California' },
+  '91': { series: 'CABPPRIVSA', name: 'California' },
+  '92': { series: 'CABPPRIVSA', name: 'California' },
+  '93': { series: 'CABPPRIVSA', name: 'California' },
+  '94': { series: 'CABPPRIVSA', name: 'California' },
+  '95': { series: 'CABPPRIVSA', name: 'California' },
+  '97': { series: 'ORBPPRIVSA', name: 'Oregon' },
+  '98': { series: 'WABPPRIVSA', name: 'Washington' },
+  '99': { series: 'WABPPRIVSA', name: 'Washington' },
+}
 
 export async function getBuildingPermits(zip: string): Promise<PermitData | null> {
   const prefix = zip.substring(0, 2)
-  const config = ZIP_TO_PERMITS[prefix] || null
+  const config = ZIP_PREFIX_TO_STATE[prefix] || null
 
   try {
     const seriesId = config ? config.series : 'PERMIT'
-    const metroName = config ? config.name : 'National (no local data)'
+    const metroName = config ? config.name + ' (state)' : 'National'
     const url = 'https://api.stlouisfed.org/fred/series/observations?series_id=' + seriesId +
       '&api_key=' + process.env.FRED_API_KEY +
       '&file_type=json&sort_order=desc&limit=13'
@@ -116,7 +128,7 @@ export async function getBuildingPermits(zip: string): Promise<PermitData | null
     const trend = obs.slice(0, 12).reverse().map((o: any) => Math.round(parseFloat(o.value)))
     const trend_dates = obs.slice(0, 12).reverse().map((o: any) => o.date.substring(0, 7))
 
-    // Fetch national permits for comparison
+    // Fetch national for comparison
     let national_trend: number[] = []
     let national_latest = 0
     try {
@@ -124,7 +136,6 @@ export async function getBuildingPermits(zip: string): Promise<PermitData | null
       const natRes = await fetch(natUrl)
       const natData = await natRes.json()
       const natObs = natData?.observations?.filter((o: any) => o.value !== '.') || []
-      // National is in thousands, normalize to same scale as local by ratio
       const natLatest = parseFloat(natObs[0]?.value) * 1000
       const localLatest = Math.round(parseFloat(latest.value))
       const ratio = localLatest / natLatest
