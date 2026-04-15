@@ -1,7 +1,7 @@
 import Stripe from 'stripe'
 import { Plan } from '@/types'
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+export const getStripe = () => new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2026-03-25.dahlia' as any,
 })
 
@@ -15,7 +15,7 @@ export async function createCheckoutSession(userId: string, email: string, plan:
   const planConfig = PLANS[plan]
   if (!planConfig) throw new Error(`Invalid plan: ${plan}`)
 
-  const session = await stripe.checkout.sessions.create({
+  const session = await getStripe().checkout.sessions.create({
     mode: 'subscription',
     payment_method_types: ['card'],
     customer_email: email,
@@ -29,7 +29,7 @@ export async function createCheckoutSession(userId: string, email: string, plan:
 }
 
 export async function createPortalSession(stripeCustomerId: string, returnUrl: string) {
-  const session = await stripe.billingPortal.sessions.create({
+  const session = await getStripe().billingPortal.sessions.create({
     customer: stripeCustomerId,
     return_url: `${returnUrl}/dashboard/billing`,
   })
