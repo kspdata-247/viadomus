@@ -146,8 +146,23 @@ export default function MarketPage() {
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
   const [error, setError] = useState('')
   const [comparables, setComparables] = useState<any[]>([])
+  const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [national, setNational] = useState<any>(null)
   const [historical, setHistorical] = useState<any>(null)
+
+  async function saveToPortfolio() {
+    if (!data) return
+    setSaving(true)
+    try {
+      await fetch('/api/portfolio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ zip: data.zip, city: data.city, state: data.state }),
+      })
+      setSaved(true)
+    } catch {} finally { setSaving(false) }
+  }
 
   async function searchZip(newZip: string) {
     setZip(newZip)
@@ -254,6 +269,10 @@ export default function MarketPage() {
                     {data.median_household_income && <span>Median income: <strong className="text-stone-700 dark:text-white">{formatCurrency(data.median_household_income)}</strong></span>}
                   </div>
                 </div>
+                <button onClick={saveToPortfolio} disabled={saving || saved}
+                  className={`mr-2 shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${saved ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' : 'border-stone-200 dark:border-[#374151] text-stone-600 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6]'}`}>
+                  {saved ? '✓ Saved' : saving ? 'Saving...' : '+ Portfolio'}
+                </button>
                 {data.investment_score !== undefined && (
                   <div className={`text-center px-5 py-3 rounded-xl ml-4 shrink-0 ${scoreBg(data.investment_score)}`}>
                     <div className="text-3xl font-bold">{data.investment_score}</div>
