@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -145,11 +146,20 @@ export default function MarketPage() {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
   const [error, setError] = useState('')
+  const searchParams = useSearchParams()
   const [comparables, setComparables] = useState<any[]>([])
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [national, setNational] = useState<any>(null)
   const [historical, setHistorical] = useState<any>(null)
+
+  useEffect(() => {
+    const urlZip = searchParams.get('zip')
+    if (urlZip && /^\d{5}$/.test(urlZip)) {
+      setZip(urlZip)
+      searchZip(urlZip)
+    }
+  }, [])
 
   async function saveToPortfolio() {
     if (!data) return

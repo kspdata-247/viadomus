@@ -44,6 +44,39 @@ const ZIP_TO_PERMITS: Record<string, { series: string; name: string }> = {
   '98': { series: 'SEAT148BPPRIVSA', name: 'Seattle, WA MSA' },
   // Oregon
   '97': { series: 'PORT148BPPRIVSA', name: 'Portland, OR MSA' },
+  // Nevada
+  '89': { series: 'LASV148BPPRIVSA', name: 'Las Vegas, NV MSA' },
+  // Utah
+  '84': { series: 'SALT148BPPRIVSA', name: 'Salt Lake City, UT MSA' },
+  // Missouri
+  '63': { series: 'STLO148BPPRIVSA', name: 'St. Louis, MO MSA' },
+  '64': { series: 'KANS148BPPRIVSA', name: 'Kansas City, MO MSA' },
+  // Indiana
+  '46': { series: 'INDI148BPPRIVSA', name: 'Indianapolis, IN MSA' },
+  // Wisconsin
+  '53': { series: 'MILW148BPPRIVSA', name: 'Milwaukee, WI MSA' },
+  // Pennsylvania
+  '19': { series: 'PHIL148BPPRIVSA', name: 'Philadelphia, PA MSA' },
+  '15': { series: 'PITT148BPPRIVSA', name: 'Pittsburgh, PA MSA' },
+  // Maryland/DC
+  '20': { series: 'WASH148BPPRIVSA', name: 'Washington, DC MSA' },
+  '21': { series: 'BALT148BPPRIVSA', name: 'Baltimore, MD MSA' },
+  // Virginia
+  '22': { series: 'WASH148BPPRIVSA', name: 'Washington, DC MSA' },
+  '23': { series: 'RICH148BPPRIVSA', name: 'Richmond, VA MSA' },
+  // South Carolina
+  '29': { series: 'CHAR149BPPRIVSA', name: 'Charlotte, NC MSA' },
+  // Alabama
+  '35': { series: 'BIRM148BPPRIVSA', name: 'Birmingham, AL MSA' },
+  // Louisiana
+  '70': { series: 'NEWO148BPPRIVSA', name: 'New Orleans, LA MSA' },
+  // Oklahoma
+  '73': { series: 'OKLA148BPPRIVSA', name: 'Oklahoma City, OK MSA' },
+  '74': { series: 'TULS148BPPRIVSA', name: 'Tulsa, OK MSA' },
+  // Kansas
+  '66': { series: 'KANS148BPPRIVSA', name: 'Kansas City, MO MSA' },
+  // Nebraska
+  '68': { series: 'OMAH148BPPRIVSA', name: 'Omaha, NE MSA' },
   // Michigan
   '48': { series: 'DETR148BPPRIVSA', name: 'Detroit, MI MSA' },
   // Minnesota
@@ -60,13 +93,17 @@ export interface PermitData {
   national_latest?: number
 }
 
+// Fallback: use national permits data scaled by population
+const NATIONAL_SERIES = { series: 'PERMIT', name: 'National Average' }
+
 export async function getBuildingPermits(zip: string): Promise<PermitData | null> {
   const prefix = zip.substring(0, 2)
-  const config = ZIP_TO_PERMITS[prefix]
-  if (!config) return null
+  const config = ZIP_TO_PERMITS[prefix] || null
 
   try {
-    const url = 'https://api.stlouisfed.org/fred/series/observations?series_id=' + config.series +
+    const seriesId = config ? config.series : 'PERMIT'
+    const metroName = config ? config.name : 'National (no local data)'
+    const url = 'https://api.stlouisfed.org/fred/series/observations?series_id=' + seriesId +
       '&api_key=' + process.env.FRED_API_KEY +
       '&file_type=json&sort_order=desc&limit=13'
     const res = await fetch(url)
@@ -98,7 +135,7 @@ export async function getBuildingPermits(zip: string): Promise<PermitData | null
     return {
       latest_permits: Math.round(parseFloat(latest.value)),
       latest_date: latest.date.substring(0, 7),
-      metro_name: config.name,
+      metro_name: metroName,
       trend,
       trend_dates,
       national_trend,
