@@ -129,7 +129,7 @@ export default function DealPage() {
           <Calculator className="w-5 h-5 text-[#3b82f6]" />
           <h1 className="text-2xl font-bold text-stone-900 dark:text-white">Deal Analyser</h1>
         </div>
-        <p className="text-stone-500 dark:text-[#6b7280] text-sm">Full investment analysis — cashflow, returns, 5-year projection, AI verdict</p>
+        <p className="text-stone-500 dark:text-[#6b7280] text-sm">Full investment analysis — cashflow, returns, 5-year projection, instant verdict</p>
       </div>
 
       {/* ── INPUT FORM ── */}

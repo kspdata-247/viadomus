@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} bg-white dark:bg-[#0a0f1e] text-stone-900 dark:text-white antialiased transition-colors`}>
+      <body className={`${inter.className} bg-white text-stone-900 antialiased`}>
         <ThemeProvider>
           {children}
         </ThemeProvider>

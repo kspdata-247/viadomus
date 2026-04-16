@@ -7,13 +7,16 @@ import { TrendingUp, ArrowRight, Search, BarChart2, Briefcase, Globe, Sparkles, 
 function useLightMode() {
   useEffect(() => {
     const html = document.documentElement
-    const wasDark = html.classList.contains('dark')
     html.classList.remove('dark')
+    html.setAttribute('data-force-light', 'true')
     return () => {
-      // Restore dark mode when leaving if user had it set
-      if (wasDark || localStorage.getItem('theme') === 'dark') {
-        html.classList.add('dark')
-      }
+      html.removeAttribute('data-force-light')
+      // Restore user's preference when leaving
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          html.classList.add('dark')
+        }
+      } catch {}
     }
   }, [])
 }
@@ -45,7 +48,7 @@ function NavButtons() {
 export default function HomePage() {
   useLightMode()
   return (
-    <div className="min-h-screen bg-white text-stone-900">
+    <div className="min-h-screen bg-white text-stone-900" style={{colorScheme: 'light'}}>
 
       {/* ── NAV ── */}
       <nav className="border-b border-stone-200 dark:border-[#1f2937] bg-white/90 dark:bg-[#0a0f1e]/90 backdrop-blur-sm sticky top-0 z-50">
@@ -76,8 +79,8 @@ export default function HomePage() {
               26,000+ US markets tracked in real time
             </div>
             <h1 className="text-5xl md:text-6xl font-bold leading-tight mb-6 tracking-tight">
-              Know any market<br />
-              <span className="text-[#3b82f6]">in seconds.</span>
+              Find your next investment<br />
+              <span className="text-[#3b82f6]">property market.</span>
             </h1>
             <p className="text-lg text-stone-500 dark:text-[#6b7280] mb-8 leading-relaxed">
               Institutional-grade real estate intelligence for independent investors.
@@ -306,27 +309,114 @@ export default function HomePage() {
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section id="how-it-works" className="bg-stone-50 dark:bg-[#0d1117] border-y border-stone-100 dark:border-[#1f2937]">
+      <section id="how-it-works" className="bg-stone-50 border-y border-stone-100">
         <div className="max-w-7xl mx-auto px-6 py-20">
           <div className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">From question to decision in minutes</h2>
-            <p className="text-stone-500 dark:text-[#6b7280] text-lg">No spreadsheets. No subscriptions to 5 different tools. One platform.</p>
+            <p className="text-stone-500 text-lg">No spreadsheets. No subscriptions to 5 different tools. One platform.</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { step: '01', icon: Search, title: 'Search any zip code', desc: 'Type any US zip code or describe what you\'re looking for. We instantly pull data from multiple sources into one report.' },
-              { step: '02', icon: BarChart2, title: 'Analyse the market', desc: 'Get a full institutional brief — prices, rents, vacancy, employment, crime, supply pipeline, historical performance vs national, and an investment verdict.' },
-              { step: '03', icon: Briefcase, title: 'Build your portfolio', desc: 'Save markets, compare them side by side, run deal analysis on specific properties, and track your watchlist over time.' },
-            ].map(({ step, icon: Icon, title, desc }) => (
-              <div key={step} className="relative">
-                <div className="text-6xl font-bold text-stone-100 dark:text-[#1f2937] mb-4 leading-none">{step}</div>
-                <div className="w-10 h-10 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center mb-4">
-                  <Icon className="w-5 h-5 text-[#3b82f6]" />
+          <div className="grid md:grid-cols-2 gap-6">
+            <div className="bg-white rounded-2xl border border-stone-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="text-4xl font-bold text-stone-100 leading-none">01</div>
+                <div className="w-9 h-9 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center">
+                  <Search className="w-4 h-4 text-[#3b82f6]" />
                 </div>
-                <h3 className="text-lg font-bold mb-2 text-stone-900 dark:text-white">{title}</h3>
-                <p className="text-stone-500 dark:text-[#6b7280] text-sm leading-relaxed">{desc}</p>
               </div>
-            ))}
+              <h3 className="text-lg font-bold text-stone-900 mb-2">Search any market or describe what you need</h3>
+              <p className="text-stone-500 text-sm mb-4">Type any US zip code for an instant deep-dive, or use plain English to find markets that match your criteria across 26,000+ zip codes.</p>
+              <div className="bg-stone-50 rounded-xl border border-stone-200 p-4 space-y-2">
+                <p className="text-xs text-stone-400 mb-2">Example searches</p>
+                {['43215 — Columbus, OH', '"Best yield markets in Ohio under $200K"', '"Sun Belt markets with positive rent growth"'].map(s => (
+                  <div key={s} className="flex items-center gap-2 text-sm">
+                    <span className="w-1.5 h-1.5 bg-[#3b82f6] rounded-full shrink-0" />
+                    <span className="text-stone-600">{s}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="text-4xl font-bold text-stone-100 leading-none">02</div>
+                <div className="w-9 h-9 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center">
+                  <BarChart2 className="w-4 h-4 text-[#3b82f6]" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-stone-900 mb-2">Get a full institutional market brief</h3>
+              <p className="text-stone-500 text-sm mb-4">Every report covers the complete picture — not just prices, but everything that drives investment returns.</p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Price & rent trends', sub: '24-month charts' },
+                  { label: 'Vacancy rate', sub: 'vs national benchmark' },
+                  { label: 'Supply pipeline', sub: 'New permits by state' },
+                  { label: 'Market cycle', sub: 'Expansion to Contraction' },
+                  { label: 'Historical performance', sub: '10yr vs national' },
+                  { label: 'Investment verdict', sub: 'Bullish / Neutral / Bearish' },
+                ].map(({ label, sub }) => (
+                  <div key={label} className="bg-stone-50 rounded-lg p-2.5 border border-stone-100">
+                    <p className="text-xs font-medium text-stone-700">{label}</p>
+                    <p className="text-xs text-stone-400">{sub}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="text-4xl font-bold text-stone-100 leading-none">03</div>
+                <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center">
+                  <BarChart2 className="w-4 h-4 text-emerald-600" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-stone-900 mb-2">Run the numbers on any property</h3>
+              <p className="text-stone-500 text-sm mb-4">Enter a purchase price — or paste any listing — and get a complete investment model with a clear verdict.</p>
+              <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  {[
+                    { label: 'Monthly cashflow', value: '+$502/mo', good: true },
+                    { label: 'Cash-on-cash', value: '15.06%', good: true },
+                    { label: 'Cap rate', value: '9.00%', good: true },
+                    { label: 'DSCR', value: '2.3x', good: true },
+                  ].map(({ label, value, good }) => (
+                    <div key={label} className="bg-white rounded-lg p-2 border border-stone-100">
+                      <p className="text-xs text-stone-400">{label}</p>
+                      <p className={`text-sm font-bold ${good ? 'text-emerald-600' : 'text-red-500'}`}>{value}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-700">
+                  ✓ STRONG BUY — Deal score 85/100
+                </div>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl border border-stone-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="text-4xl font-bold text-stone-100 leading-none">04</div>
+                <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center">
+                  <Briefcase className="w-4 h-4 text-amber-600" />
+                </div>
+              </div>
+              <h3 className="text-lg font-bold text-stone-900 mb-2">Track and compare your target markets</h3>
+              <p className="text-stone-500 text-sm mb-4">Save markets to your portfolio, compare them side by side, and get an instant analysis of your watchlist.</p>
+              <div className="bg-stone-50 rounded-xl border border-stone-200 p-4">
+                <div className="space-y-2">
+                  <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 pb-1 border-b border-stone-200">
+                    <span>Market</span><span className="text-right">Value</span><span className="text-right">Yield</span><span className="text-right">Signal</span>
+                  </div>
+                  {[
+                    { city: 'Columbus, OH', value: '$344K', y: '5.25%', signal: 'neutral', highlight: false },
+                    { city: 'Atlanta, GA', value: '$716K', y: '3.56%', signal: 'neutral', highlight: false },
+                    { city: 'Toledo, OH', value: '$63K', y: '18.75%', signal: 'bullish', highlight: true },
+                  ].map(({ city, value, y, signal, highlight }) => (
+                    <div key={city} className={`grid grid-cols-4 gap-2 text-xs py-1 rounded ${highlight ? 'bg-emerald-50 px-1' : ''}`}>
+                      <span className="text-stone-700 font-medium">{city}</span>
+                      <span className="text-right text-stone-600">{value}</span>
+                      <span className={`text-right font-bold ${highlight ? 'text-emerald-600' : 'text-[#3b82f6]'}`}>{y}</span>
+                      <span className={`text-right ${signal === 'bullish' ? 'text-emerald-600' : 'text-stone-400'}`}>{signal}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
