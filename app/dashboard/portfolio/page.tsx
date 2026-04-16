@@ -71,6 +71,7 @@ export default function PortfolioPage() {
   const avgValue = withData.length ? Math.round(withData.reduce((s, m) => s + (m.market.zhvi_value ?? 0), 0) / withData.length) : 0
   const bullish = withData.filter(m => m.market.ai_sentiment === 'bullish').length
   const bearish = withData.filter(m => m.market.ai_sentiment === 'bearish').length
+  const neutral = withData.filter(m => m.market.ai_sentiment === 'neutral').length
 
   function SortHeader({ label, k }: { label: string, k: SortKey }) {
     return (
@@ -137,9 +138,9 @@ export default function PortfolioPage() {
             </CardContent></Card>
             <Card><CardContent className="pt-4">
               <p className="text-xs text-stone-500 dark:text-[#6b7280]">Sentiment</p>
-              <p className="text-2xl font-bold text-stone-900 dark:text-white">
+              <p className="text-xl font-bold text-stone-900 dark:text-white flex items-center gap-1.5">
                 <span className="text-emerald-600 dark:text-emerald-400">{bullish}↑</span>
-                <span className="text-stone-300 dark:text-[#374151] mx-1">/</span>
+                <span className="text-amber-500">{neutral}→</span>
                 <span className="text-red-500">{bearish}↓</span>
               </p>
             </CardContent></Card>

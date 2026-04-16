@@ -1,33 +1,37 @@
 'use client'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
-import { TrendingUp, BarChart2, Database, ArrowRight, CheckCircle } from 'lucide-react'
-import { ThemeToggle } from '@/components/theme-toggle'
+import { TrendingUp, ArrowRight, Search, BarChart2, Briefcase, Globe, Sparkles, CheckCircle, ChevronRight } from 'lucide-react'
+
+// Force light mode on homepage
+function useLightMode() {
+  useEffect(() => {
+    const html = document.documentElement
+    const wasDark = html.classList.contains('dark')
+    html.classList.remove('dark')
+    return () => {
+      // Restore dark mode when leaving if user had it set
+      if (wasDark || localStorage.getItem('theme') === 'dark') {
+        html.classList.add('dark')
+      }
+    }
+  }, [])
+}
 
 function NavButtons() {
   const [user, setUser] = useState<any>(null)
   const [checked, setChecked] = useState(false)
-
   useEffect(() => {
     import('@/lib/supabase/client').then(({ createClient }) => {
-      const supabase = createClient()
-      supabase.auth.getUser().then(({ data }) => {
-        setUser(data.user)
-        setChecked(true)
-      })
+      createClient().auth.getUser().then(({ data }) => { setUser(data.user); setChecked(true) })
     })
   }, [])
-
-  if (!checked) return <div className="w-32 h-8" />
-
-  if (user) {
-    return (
-      <Link href="/dashboard/market" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
-        Open Dashboard
-      </Link>
-    )
-  }
-
+  if (!checked) return <div className="w-32 h-9" />
+  if (user) return (
+    <Link href="/dashboard/market" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
+      Open Dashboard
+    </Link>
+  )
   return (
     <>
       <Link href="/login" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</Link>
@@ -39,198 +43,450 @@ function NavButtons() {
 }
 
 export default function HomePage() {
+  useLightMode()
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0a0f1e] text-stone-900 dark:text-white transition-colors">
+    <div className="min-h-screen bg-white text-stone-900">
 
-      {/* Nav */}
-      <nav className="border-b border-stone-200 dark:border-[#1f2937] bg-white/80 dark:bg-[#0a0f1e]/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      {/* ── NAV ── */}
+      <nav className="border-b border-stone-200 dark:border-[#1f2937] bg-white/90 dark:bg-[#0a0f1e]/90 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 bg-[#3b82f6] rounded-md flex items-center justify-center">
               <TrendingUp className="w-4 h-4 text-white" />
             </div>
             <span className="font-bold text-stone-900 dark:text-white text-lg tracking-tight">Viadomus</span>
           </div>
+          <div className="hidden md:flex items-center gap-8">
+            <a href="#features" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Features</a>
+            <a href="#how-it-works" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">How it works</a>
+            <a href="#pricing" className="text-sm text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Pricing</a>
+          </div>
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             <NavButtons />
           </div>
         </div>
       </nav>
 
-      {/* Hero */}
-      <section className="max-w-6xl mx-auto px-6 pt-24 pb-20">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#3b82f6]/10 border border-[#3b82f6]/20 text-[#3b82f6] text-xs font-medium px-3 py-1.5 rounded-full mb-8">
-            <span className="w-1.5 h-1.5 bg-[#3b82f6] rounded-full animate-pulse" />
-            Real-time data from Zillow, Census & Federal Reserve
-          </div>
-          <h1 className="text-5xl md:text-6xl font-bold leading-tight mb-6 tracking-tight">
-            Know any market<br />
-            <span className="text-[#3b82f6]">in seconds.</span>
-          </h1>
-          <p className="text-xl text-stone-500 dark:text-[#6b7280] mb-10 leading-relaxed max-w-2xl mx-auto">
-            Institutional-grade real estate intelligence for independent investors.
-            Market reports, deal analysis, and data-driven recommendations for any US zip code.
-          </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
-            <Link href="/signup" className="flex items-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white px-6 py-3 rounded-lg font-semibold transition-colors text-sm">
-              Get started free <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link href="/dashboard/market" className="flex items-center gap-2 bg-stone-100 dark:bg-[#111827] hover:bg-stone-200 dark:hover:bg-[#1f2937] text-stone-700 dark:text-white px-6 py-3 rounded-lg font-semibold border border-stone-200 dark:border-[#1f2937] transition-colors text-sm">
-              See a sample report
-            </Link>
-          </div>
-          <p className="text-stone-400 dark:text-[#4b5563] text-xs mt-4">Free plan available · No credit card required</p>
-        </div>
-
-        {/* Dashboard preview */}
-        <div className="mt-16 relative">
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-white dark:to-[#0a0f1e] z-10 pointer-events-none" />
-          <div className="bg-stone-50 dark:bg-[#111827] rounded-2xl border border-stone-200 dark:border-[#1f2937] overflow-hidden shadow-xl dark:shadow-2xl dark:shadow-black/50">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-stone-200 dark:border-[#1f2937] bg-stone-100 dark:bg-[#0d1117]">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-stone-300 dark:bg-[#1f2937]" />
-                <div className="w-3 h-3 rounded-full bg-stone-300 dark:bg-[#1f2937]" />
-                <div className="w-3 h-3 rounded-full bg-stone-300 dark:bg-[#1f2937]" />
-              </div>
-              <div className="flex-1 mx-4 bg-stone-200 dark:bg-[#1f2937] rounded-md px-3 py-1 text-xs text-stone-400 dark:text-[#4b5563]">
-                viadomus.io/dashboard/market
-              </div>
+      {/* ── HERO ── */}
+      <section className="max-w-7xl mx-auto px-6 pt-20 pb-16">
+        <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 bg-[#3b82f6]/10 border border-[#3b82f6]/20 text-[#3b82f6] text-xs font-medium px-3 py-1.5 rounded-full mb-6">
+              <span className="w-1.5 h-1.5 bg-[#3b82f6] rounded-full animate-pulse" />
+              26,000+ US markets tracked in real time
             </div>
-            <div className="p-6">
-              <div className="flex items-start justify-between mb-5">
+            <h1 className="text-5xl md:text-6xl font-bold leading-tight mb-6 tracking-tight">
+              Know any market<br />
+              <span className="text-[#3b82f6]">in seconds.</span>
+            </h1>
+            <p className="text-lg text-stone-500 dark:text-[#6b7280] mb-8 leading-relaxed">
+              Institutional-grade real estate intelligence for independent investors.
+              Deep market analysis, deal evaluation, and portfolio tracking — for any US zip code.
+            </p>
+            <div className="flex items-center gap-3 flex-wrap mb-8">
+              <Link href="/signup" className="flex items-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white px-6 py-3 rounded-lg font-semibold transition-colors">
+                Get started free <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/dashboard/market" className="flex items-center gap-2 bg-stone-100 dark:bg-[#111827] hover:bg-stone-200 dark:hover:bg-[#1f2937] text-stone-700 dark:text-white px-6 py-3 rounded-lg font-semibold border border-stone-200 dark:border-[#1f2937] transition-colors">
+                See a sample report
+              </Link>
+            </div>
+            <p className="text-xs text-stone-400 dark:text-[#4b5563]">Free plan available · No credit card required</p>
+          </div>
+          <div className="relative">
+            <div className="rounded-xl overflow-hidden shadow-2xl border border-stone-200 dark:border-[#1f2937]">
+              <img src="/nationwidereport.png" alt="Viadomus market intelligence dashboard" className="w-full object-cover object-top" />
+            </div>
+            <div className="absolute -bottom-4 -left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-3 shadow-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-lg flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                </div>
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-xl">Zip 78701</h3>
-                    <span className="text-xs bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 px-2 py-0.5 rounded-full">Bullish</span>
-                  </div>
-                  <p className="text-stone-500 dark:text-[#6b7280] text-sm">Austin TX · Strong rental demand with rising values and low vacancy</p>
+                  <p className="text-xs text-stone-500 dark:text-[#6b7280]">Top yield found</p>
+                  <p className="text-sm font-bold text-stone-900 dark:text-white">15.97% · Deerfield Beach, FL</p>
                 </div>
-                <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 px-4 py-2 rounded-xl text-center">
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">74</div>
-                  <div className="text-xs text-emerald-500/70">/ 100</div>
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-3 mb-5">
-                {[
-                  { label: 'Median Home Value', value: '$675,278', trend: '+2.1%' },
-                  { label: 'Market Rent',       value: '$2,923/mo', trend: '+1.6%' },
-                  { label: 'Vacancy Rate',      value: '4.2%',      trend: '-0.8%' },
-                  { label: 'Renter Market',     value: '71.0%',     trend: '' },
-                ].map(({ label, value, trend }) => (
-                  <div key={label} className="bg-white dark:bg-[#0d1117] rounded-lg p-3 border border-stone-200 dark:border-[#1f2937]">
-                    <p className="text-stone-400 dark:text-[#4b5563] text-xs mb-1">{label}</p>
-                    <p className="font-bold text-sm">{value}</p>
-                    {trend && <p className="text-xs mt-0.5 text-emerald-600 dark:text-emerald-400">{trend}</p>}
-                  </div>
-                ))}
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { label: 'Home Value · 24 months', bars: [60,58,62,65,63,67,70,68,72,74,73,76,75,78,80,79,82,84,83,86,85,88,87,90], color: 'bg-[#3b82f6]/40' },
-                  { label: 'Market Rent · 24 months', bars: [55,57,56,60,62,61,65,64,68,66,70,72,71,74,73,76,75,78,80,79,82,81,84,86], color: 'bg-emerald-500/40' },
-                ].map(({ label, bars, color }) => (
-                  <div key={label} className="bg-white dark:bg-[#0d1117] rounded-lg p-3 border border-stone-200 dark:border-[#1f2937]">
-                    <p className="text-stone-400 dark:text-[#4b5563] text-xs mb-2">{label}</p>
-                    <div className="h-16 flex items-end gap-0.5">
-                      {bars.map((h, i) => (
-                        <div key={i} className={`flex-1 ${color} rounded-sm`} style={{ height: `${h}%` }} />
-                      ))}
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-stone-100 dark:border-[#1f2937]">
-        <div className="max-w-2xl mx-auto text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4">Built for investors, not institutions</h2>
-          <p className="text-stone-500 dark:text-[#6b7280] leading-relaxed">
-            Most investors make six-figure decisions based on gut feel and forum posts.
-            Enterprise data platforms exist but cost more than most people make in a month.
-            We built the tool that should have always existed.
+      {/* ── STATS BAR ── */}
+      <section className="border-y border-stone-100 dark:border-[#1f2937] bg-stone-50 dark:bg-[#0d1117]">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            {[
+              { value: '26,000+', label: 'US markets tracked' },
+              { value: '15+', label: 'Data points per market' },
+              { value: '10 years', label: 'Historical data depth' },
+              { value: 'Monthly', label: 'Data refresh cycle' },
+            ].map(({ value, label }) => (
+              <div key={label}>
+                <p className="text-2xl font-bold text-stone-900 dark:text-white mb-1">{value}</p>
+                <p className="text-sm text-stone-500 dark:text-[#6b7280]">{label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FEATURES ── */}
+      <section id="features" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Everything an investor needs</h2>
+          <p className="text-stone-500 dark:text-[#6b7280] text-lg max-w-2xl mx-auto">
+            Five tools in one platform — from market discovery to deal analysis to portfolio tracking.
           </p>
         </div>
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            { icon: TrendingUp, title: 'Market Intelligence', desc: 'Enter any US zip code and get a full market report in seconds. Price trends, rental rates, vacancy signals, and an investment score built from real data.' },
-            { icon: BarChart2,  title: 'Deal Analysis',       desc: 'Enter a property address and get a complete cashflow model — AVM valuation, rental estimate, cap rate, cash-on-cash, and a data-driven recommendation.' },
-            { icon: Database,   title: 'Data You Can Trust',  desc: 'Every report is powered by Zillow, US Census, and the Federal Reserve. Sources cited on every metric. Updated monthly. No guesswork.' },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="bg-stone-50 dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937] p-6">
-              <div className="w-10 h-10 bg-[#3b82f6]/10 rounded-lg flex items-center justify-center mb-4">
-                <Icon className="w-5 h-5 text-[#3b82f6]" />
-              </div>
-              <h3 className="font-semibold mb-2">{title}</h3>
-              <p className="text-stone-500 dark:text-[#6b7280] text-sm leading-relaxed">{desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Data sources */}
-      <section className="max-w-6xl mx-auto px-6 py-12 border-t border-stone-100 dark:border-[#1f2937]">
-        <p className="text-center text-xs text-stone-400 dark:text-[#4b5563] uppercase tracking-widest mb-6">Data sourced from</p>
-        <div className="flex items-center justify-center gap-10 flex-wrap">
-          {['Zillow Research', 'US Census Bureau', 'Federal Reserve (FRED)', 'Bureau of Labor Statistics'].map(src => (
-            <span key={src} className="text-sm font-medium text-stone-400 dark:text-[#374151]">{src}</span>
-          ))}
-        </div>
-      </section>
+        <div className="space-y-20">
 
-      {/* Pricing */}
-      <section className="max-w-6xl mx-auto px-6 py-20 border-t border-stone-100 dark:border-[#1f2937]">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-3">Simple, transparent pricing</h2>
-          <p className="text-stone-500 dark:text-[#6b7280]">Start free. Upgrade when you need more.</p>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-          {[
-            { name: 'Free',    price: '$0',   period: 'forever', features: ['3 market reports/mo', '1 deal analysis/mo', 'Core data metrics'], highlight: false },
-            { name: 'Starter', price: '$199', period: '/month',  features: ['30 market reports/mo', '15 deal analyses/mo', 'Full narratives', 'Email delivery'], highlight: true },
-            { name: 'Growth',  price: '$299', period: '/month',  features: ['100 reports/mo', '50 deal analyses/mo', 'Portfolio tracking', 'Market alerts'], highlight: false },
-            { name: 'Pro',     price: '$499', period: '/month',  features: ['Unlimited everything', 'API access', 'White-label reports', 'Priority support'], highlight: false },
-          ].map(plan => (
-            <div key={plan.name} className={`rounded-xl border p-5 ${plan.highlight ? 'border-[#3b82f6] bg-[#3b82f6]/5' : 'border-stone-200 dark:border-[#1f2937] bg-stone-50 dark:bg-[#111827]'}`}>
-              {plan.highlight && <p className="text-xs text-[#3b82f6] font-medium mb-2">Most popular</p>}
-              <p className="font-bold mb-1">{plan.name}</p>
-              <div className="mb-4">
-                <span className="text-2xl font-bold">{plan.price}</span>
-                <span className="text-stone-400 dark:text-[#4b5563] text-xs">{plan.period}</span>
+          {/* Feature 1 - Market Reports */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-[#3b82f6]/10 text-[#3b82f6] text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
+                Market Intelligence
               </div>
-              <ul className="space-y-1.5 mb-4">
-                {plan.features.map(f => (
-                  <li key={f} className="flex items-start gap-1.5 text-xs text-stone-500 dark:text-[#6b7280]">
-                    <CheckCircle className="w-3 h-3 text-[#3b82f6] mt-0.5 shrink-0" />
-                    {f}
+              <h3 className="text-2xl font-bold mb-4">Deep market analysis for any US zip code</h3>
+              <p className="text-stone-500 dark:text-[#6b7280] mb-6 leading-relaxed">
+                Enter any zip code and get a full institutional-grade report in seconds. Prices, rents, vacancy, employment, livability, crime, supply pipeline, and a detailed investment verdict.
+              </p>
+              <ul className="space-y-2.5">
+                {[
+                  '24-month price and rent trend charts',
+                  'Market cycle position — Expansion, Plateau, Contraction',
+                  'Vacancy rate vs national benchmark',
+                  'Walkability, transit and bike scores',
+                  'Crime index and supply pipeline',
+                  'Rent affordability gauge',
+                ].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
                   </li>
                 ))}
               </ul>
-              <Link href="/signup" className={`block text-center text-xs font-medium py-2 rounded-lg transition-colors ${plan.highlight ? 'bg-[#3b82f6] hover:bg-[#2563eb] text-white' : 'bg-stone-200 dark:bg-[#1f2937] hover:bg-stone-300 dark:hover:bg-[#374151] text-stone-600 dark:text-[#9ca3af]'}`}>
-                Get started
+            </div>
+            <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937]">
+              <img src="/marketreport1.png" alt="Market report" className="w-full" />
+            </div>
+          </div>
+
+          {/* Feature 2 - National Overview */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937] order-2 md:order-1">
+              <img src="/nationwidereport.png" alt="National overview" className="w-full" />
+            </div>
+            <div className="order-1 md:order-2">
+              <div className="inline-flex items-center gap-2 bg-purple-100 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
+                National Overview
+              </div>
+              <h3 className="text-2xl font-bold mb-4">See the macro picture before picking markets</h3>
+              <p className="text-stone-500 dark:text-[#6b7280] mb-6 leading-relaxed">
+                Track national home values, rents, vacancy rates, mortgage rates, and building permits in one view. See the top-yielding markets across the entire US, ranked by gross yield.
+              </p>
+              <ul className="space-y-2.5">
+                {[
+                  'National median home value and rent trends',
+                  '30-year mortgage rate history',
+                  'National building permits pipeline',
+                  'Top 20 markets by gross yield, updated monthly',
+                ].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Feature 3 - Deal Analyser */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
+                Deal Analyser
+              </div>
+              <h3 className="text-2xl font-bold mb-4">Model any deal in under a minute</h3>
+              <p className="text-stone-500 dark:text-[#6b7280] mb-6 leading-relaxed">
+                Enter a property address and purchase price — we calculate cashflow, cap rate, cash-on-cash return, DSCR, and a 5-year projection. Get a clear BUY / HOLD / PASS verdict with full reasoning.
+              </p>
+              <ul className="space-y-2.5">
+                {[
+                  'Full monthly cashflow waterfall',
+                  'Cap rate, cash-on-cash, GRM, DSCR',
+                  '5-year value and equity projection',
+                  'Paste any listing to auto-fill the form',
+                  'BUY / HOLD / PASS verdict with reasoning',
+                ].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937]">
+              <img src="/deal_analyzer.png" alt="Deal analyser" className="w-full" />
+            </div>
+          </div>
+
+          {/* Feature 4 - Portfolio */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937] order-2 md:order-1">
+              <img src="/portfolio.png" alt="Portfolio view" className="w-full" />
+            </div>
+            <div className="order-1 md:order-2">
+              <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
+                Portfolio Tracker
+              </div>
+              <h3 className="text-2xl font-bold mb-4">Track and compare markets side by side</h3>
+              <p className="text-stone-500 dark:text-[#6b7280] mb-6 leading-relaxed">
+                Save markets to your portfolio and compare them in a single table — yield, vacancy, rent growth, walk score, sentiment. Get an instant portfolio analysis highlighting the best yield, best growth, and highest risk in your watchlist.
+              </p>
+              <ul className="space-y-2.5">
+                {[
+                  'Side-by-side market comparison table',
+                  'Sortable by yield, vacancy, growth, walkability',
+                  'Portfolio-level analysis and recommendations',
+                  'Save unlimited markets on Pro plan',
+                ].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Feature 5 - Market Finder */}
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="inline-flex items-center gap-2 bg-[#3b82f6]/10 text-[#3b82f6] text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
+                Market Finder
+              </div>
+              <h3 className="text-2xl font-bold mb-4">Find markets in plain English</h3>
+              <p className="text-stone-500 dark:text-[#6b7280] mb-6 leading-relaxed">
+                Describe what you're looking for — we search 26,000+ markets to find the best matches. "Best cashflow markets in Ohio under $200K" or "High yield Sun Belt markets with positive rent growth" — just ask.
+              </p>
+              <ul className="space-y-2.5">
+                {[
+                  'Natural language market search',
+                  'Filter by state, price, yield, rent growth',
+                  'Results ranked by your criteria',
+                  'Instant market insight on results',
+                ].map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
+                    <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/signup" className="inline-flex items-center gap-2 mt-6 text-sm font-medium text-[#3b82f6] hover:text-[#2563eb] transition-colors">
+                Try Market Finder free <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className="bg-stone-50 dark:bg-[#0d1117] rounded-xl border border-stone-200 dark:border-[#1f2937] p-6">
+              <div className="space-y-3">
+                {[
+                  { q: 'Best cashflow markets in Ohio under $200K', r: '10 markets found · Top yield: 18.75% · Toledo, OH' },
+                  { q: 'High yield Sun Belt markets with positive rent growth', r: '10 markets found · Top yield: 15.97% · Deerfield Beach, FL' },
+                  { q: 'Affordable markets in Florida with strong employment', r: '10 markets found · Top yield: 11.12% · Fort Lauderdale, FL' },
+                ].map(({ q, r }) => (
+                  <div key={q} className="bg-white dark:bg-[#111827] rounded-lg p-3 border border-stone-200 dark:border-[#1f2937]">
+                    <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Search</p>
+                    <p className="text-sm font-medium text-stone-900 dark:text-white mb-2">"{q}"</p>
+                    <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                      <CheckCircle className="w-3 h-3" />{r}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how-it-works" className="bg-stone-50 dark:bg-[#0d1117] border-y border-stone-100 dark:border-[#1f2937]">
+        <div className="max-w-7xl mx-auto px-6 py-20">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">From question to decision in minutes</h2>
+            <p className="text-stone-500 dark:text-[#6b7280] text-lg">No spreadsheets. No subscriptions to 5 different tools. One platform.</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { step: '01', icon: Search, title: 'Search any zip code', desc: 'Type any US zip code or describe what you\'re looking for. We instantly pull data from multiple sources into one report.' },
+              { step: '02', icon: BarChart2, title: 'Analyse the market', desc: 'Get a full institutional brief — prices, rents, vacancy, employment, crime, supply pipeline, historical performance vs national, and an investment verdict.' },
+              { step: '03', icon: Briefcase, title: 'Build your portfolio', desc: 'Save markets, compare them side by side, run deal analysis on specific properties, and track your watchlist over time.' },
+            ].map(({ step, icon: Icon, title, desc }) => (
+              <div key={step} className="relative">
+                <div className="text-6xl font-bold text-stone-100 dark:text-[#1f2937] mb-4 leading-none">{step}</div>
+                <div className="w-10 h-10 bg-[#3b82f6]/10 rounded-xl flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5 text-[#3b82f6]" />
+                </div>
+                <h3 className="text-lg font-bold mb-2 text-stone-900 dark:text-white">{title}</h3>
+                <p className="text-stone-500 dark:text-[#6b7280] text-sm leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── POSITIONING ── */}
+      <section className="max-w-7xl mx-auto px-6 py-12">
+        <div className="bg-stone-50 dark:bg-[#0d1117] rounded-2xl border border-stone-200 dark:border-[#1f2937] p-8 text-center">
+          <p className="text-sm font-semibold text-stone-400 dark:text-[#4b5563] uppercase tracking-wide mb-4">Who is Viadomus for?</p>
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-white mb-4">Between free consumer tools and $50,000/yr enterprise platforms</h2>
+          <p className="text-stone-500 dark:text-[#6b7280] max-w-2xl mx-auto mb-6">
+            Free tools like Zillow give you basic price data. Enterprise platforms like CoStar cost thousands per month. 
+            Viadomus gives independent investors institutional-grade intelligence — vacancy rates, supply pipeline, 
+            crime data, historical performance, deal analysis — at a price that makes sense.
+          </p>
+          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto text-sm">
+            <div className="text-left p-4 bg-white dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937]">
+              <p className="font-semibold text-stone-400 dark:text-[#4b5563] mb-2">Free tools</p>
+              <p className="text-stone-500 dark:text-[#6b7280]">Basic price data only. No rental analysis, no market signals, no investment verdict.</p>
+            </div>
+            <div className="text-left p-4 bg-[#3b82f6] rounded-xl border border-[#3b82f6] relative">
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">You are here</div>
+              <p className="font-semibold text-blue-100 mb-2">Viadomus</p>
+              <p className="text-blue-100">Full institutional brief — prices, rents, vacancy, supply, crime, deals, portfolio.</p>
+            </div>
+            <div className="text-left p-4 bg-white dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937]">
+              <p className="font-semibold text-stone-400 dark:text-[#4b5563] mb-2">Enterprise platforms</p>
+              <p className="text-stone-500 dark:text-[#6b7280]">Same data depth but $5,000–$50,000/yr. Built for institutions, not individuals.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── PRICING ── */}
+      <section id="pricing" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="text-center mb-14">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple, transparent pricing</h2>
+          <p className="text-stone-500 dark:text-[#6b7280] text-lg">Institutional data at a fraction of enterprise cost.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          {[
+            {
+              name: 'Free',
+              price: '$0',
+              period: 'forever',
+              desc: 'Get started with market research',
+              features: ['5 market reports/month', '3 deal analyses/month', 'National overview', 'Market Finder'],
+              cta: 'Get started free',
+              href: '/signup',
+              highlight: false,
+            },
+            {
+              name: 'Starter',
+              price: '$19',
+              period: '/month',
+              desc: 'For active investors',
+              features: ['50 market reports/month', '20 deal analyses/month', 'Portfolio tracker (10 markets)', 'Historical performance charts', 'Priority support'],
+              cta: 'Start free trial',
+              href: '/signup',
+              highlight: true,
+            },
+            {
+              name: 'Pro',
+              price: '$49',
+              period: '/month',
+              desc: 'For serious investors',
+              features: ['Unlimited market reports', 'Unlimited deal analyses', 'Unlimited portfolio markets', 'PDF export', 'API access (coming soon)'],
+              cta: 'Start free trial',
+              href: '/signup',
+              highlight: false,
+            },
+          ].map(({ name, price, period, desc, features, cta, href, highlight }) => (
+            <div key={name} className={`rounded-xl p-6 border ${highlight ? 'bg-[#3b82f6] border-[#3b82f6] text-white' : 'bg-white dark:bg-[#111827] border-stone-200 dark:border-[#1f2937]'}`}>
+              <p className={`text-sm font-semibold mb-1 ${highlight ? 'text-blue-100' : 'text-stone-500 dark:text-[#6b7280]'}`}>{name}</p>
+              <div className="flex items-baseline gap-1 mb-1">
+                <span className="text-4xl font-bold">{price}</span>
+                <span className={`text-sm ${highlight ? 'text-blue-200' : 'text-stone-400 dark:text-[#4b5563]'}`}>{period}</span>
+              </div>
+              <p className={`text-sm mb-6 ${highlight ? 'text-blue-100' : 'text-stone-500 dark:text-[#6b7280]'}`}>{desc}</p>
+              <ul className="space-y-2.5 mb-6">
+                {features.map(f => (
+                  <li key={f} className="flex items-center gap-2 text-sm">
+                    <CheckCircle className={`w-4 h-4 shrink-0 ${highlight ? 'text-blue-200' : 'text-emerald-500'}`} />
+                    <span className={highlight ? 'text-blue-50' : 'text-stone-600 dark:text-[#9ca3af]'}>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href={href} className={`block text-center py-2.5 rounded-lg text-sm font-semibold transition-colors ${highlight ? 'bg-white text-[#3b82f6] hover:bg-blue-50' : 'bg-[#3b82f6] text-white hover:bg-[#2563eb]'}`}>
+                {cta}
               </Link>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-stone-100 dark:border-[#1f2937]">
-        <div className="max-w-6xl mx-auto px-6 py-8 flex items-center justify-between text-xs text-stone-400 dark:text-[#4b5563]">
-          <div className="flex items-center gap-2">
-            <div className="w-5 h-5 bg-[#3b82f6] rounded flex items-center justify-center">
-              <TrendingUp className="w-3 h-3 text-white" />
-            </div>
-            <span className="font-medium text-stone-600 dark:text-[#374151]">Viadomus</span>
+      {/* ── FINAL CTA ── */}
+      <section className="bg-[#3b82f6]">
+        <div className="max-w-4xl mx-auto px-6 py-20 text-center text-white">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Start investing with better data</h2>
+          <p className="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">
+            Join investors who use Viadomus to find markets, evaluate deals, and track their portfolio — all in one place.
+          </p>
+          <div className="flex items-center justify-center gap-4 flex-wrap">
+            <Link href="/signup" className="flex items-center gap-2 bg-white text-[#3b82f6] hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold transition-colors">
+              Get started free <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link href="/dashboard/market" className="flex items-center gap-2 border border-blue-300 hover:bg-blue-500 text-white px-8 py-3 rounded-lg font-semibold transition-colors">
+              See a sample report
+            </Link>
           </div>
-          <span>© 2026 Viadomus · viadomus.io</span>
+          <p className="text-blue-200 text-sm mt-4">No credit card required · Free plan available</p>
+        </div>
+      </section>
+
+      {/* ── FOOTER ── */}
+      <footer className="border-t border-stone-200 dark:border-[#1f2937] bg-white dark:bg-[#0a0f1e]">
+        <div className="max-w-7xl mx-auto px-6 py-10">
+          <div className="flex flex-col md:flex-row items-start justify-between gap-8">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-6 h-6 bg-[#3b82f6] rounded flex items-center justify-center">
+                  <TrendingUp className="w-3.5 h-3.5 text-white" />
+                </div>
+                <span className="font-bold text-stone-900 dark:text-white">Viadomus</span>
+              </div>
+              <p className="text-sm text-stone-500 dark:text-[#6b7280] max-w-xs">Real estate market intelligence for independent investors.</p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
+              <div>
+                <p className="font-semibold text-stone-900 dark:text-white mb-3">Product</p>
+                <div className="space-y-2">
+                  <Link href="/dashboard/market" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Market Reports</Link>
+                  <Link href="/dashboard/deal" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Deal Analyser</Link>
+                  <Link href="/dashboard/finder" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Market Finder</Link>
+                  <Link href="/dashboard/portfolio" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Portfolio</Link>
+                </div>
+              </div>
+              <div>
+                <p className="font-semibold text-stone-900 dark:text-white mb-3">Company</p>
+                <div className="space-y-2">
+                  <a href="#pricing" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Pricing</a>
+                  <Link href="/login" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Sign in</Link>
+                  <Link href="/signup" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Sign up</Link>
+                </div>
+              </div>
+              <div>
+                <p className="font-semibold text-stone-900 dark:text-white mb-3">Legal</p>
+                <div className="space-y-2">
+                  <a href="#" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Privacy Policy</a>
+                  <a href="#" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Terms of Service</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-stone-100 dark:border-[#1f2937] mt-8 pt-6 flex flex-col md:flex-row items-center justify-between gap-2">
+            <p className="text-xs text-stone-400 dark:text-[#4b5563]">© 2026 Viadomus. All rights reserved.</p>
+            <p className="text-xs text-stone-400 dark:text-[#4b5563]">Data updated monthly. For informational purposes only. Not financial advice.</p>
+          </div>
         </div>
       </footer>
+
     </div>
   )
 }
