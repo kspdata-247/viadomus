@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Logo } from '@/components/logo'
 import { useState, useEffect } from 'react'
 import { TrendingUp, ArrowRight, Search, BarChart2, Briefcase, Globe, Sparkles, CheckCircle, ChevronRight } from 'lucide-react'
 
@@ -54,9 +55,7 @@ export default function HomePage() {
       <nav className="border-b border-stone-200 dark:border-[#1f2937] bg-white/90 dark:bg-[#0a0f1e]/90 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-[#3b82f6] rounded-md flex items-center justify-center">
-              <TrendingUp className="w-4 h-4 text-white" />
-            </div>
+            <Logo size={28} />
             <span className="font-bold text-stone-900 dark:text-white text-lg tracking-tight">Viadomus</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
@@ -102,9 +101,7 @@ export default function HomePage() {
             </div>
             <div className="absolute -bottom-4 -left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-3 shadow-lg">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                </div>
+                <Logo />
                 <div>
                   <p className="text-xs text-stone-500 dark:text-[#6b7280]">Top yield found</p>
                   <p className="text-sm font-bold text-stone-900 dark:text-white">15.97% · Deerfield Beach, FL</p>
@@ -536,9 +533,7 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row items-start justify-between gap-8">
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-6 h-6 bg-[#3b82f6] rounded flex items-center justify-center">
-                  <TrendingUp className="w-3.5 h-3.5 text-white" />
-                </div>
+                <Logo size={24} />
                 <span className="font-bold text-stone-900 dark:text-white">Viadomus</span>
               </div>
               <p className="text-sm text-stone-500 dark:text-[#6b7280] max-w-xs">Real estate market intelligence for independent investors.</p>

@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding } from 'lucide-react'
+import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -246,6 +246,35 @@ export default function MarketPage() {
           <Search className="w-4 h-4" /> Analyse
         </Button>
       </div>
+
+      {/* ── EMPTY STATE ── */}
+      {!loading && !data && (
+        <div className="space-y-6">
+          {/* Suggested markets */}
+          <div className="bg-white dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937] p-5">
+            <p className="text-sm font-semibold text-stone-900 dark:text-white mb-3">Popular markets to explore</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {[
+                { zip: '43215', city: 'Columbus, OH', yield: '5.25%' },
+                { zip: '78701', city: 'Austin, TX', yield: '5.19%' },
+                { zip: '30307', city: 'Atlanta, GA', yield: '3.56%' },
+                { zip: '37201', city: 'Nashville, TN', yield: '4.8%' },
+                { zip: '33442', city: 'Deerfield Beach, FL', yield: '15.97%' },
+                { zip: '60636', city: 'Chicago, IL', yield: '15.72%' },
+                { zip: '77076', city: 'Houston, TX', yield: '12.78%' },
+                { zip: '44132', city: 'Euclid, OH', yield: '12.32%' },
+              ].map(({ zip, city, yield: y }) => (
+                <button key={zip} onClick={() => { setZip(zip); setTimeout(() => handleSearch(), 50) }}
+                  className="text-left p-3 rounded-lg border border-stone-200 dark:border-[#1f2937] hover:border-[#3b82f6] hover:bg-blue-50 dark:hover:bg-blue-500/5 transition-colors">
+                  <p className="text-xs text-stone-400 dark:text-[#4b5563]">{zip}</p>
+                  <p className="text-sm font-medium text-stone-900 dark:text-white">{city}</p>
+                  <p className="text-xs text-[#3b82f6] font-medium">{y} yield</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {loading && (
         <div className="space-y-4">
