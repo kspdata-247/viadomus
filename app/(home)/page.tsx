@@ -1,4 +1,5 @@
 'use client'
+// Referral tracking handled via middleware
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
 import { useState, useEffect } from 'react'
@@ -458,29 +459,29 @@ export default function HomePage() {
               name: 'Free',
               price: '$0',
               period: 'forever',
-              desc: 'Get started with market research',
-              features: ['5 market reports/month', '3 deal analyses/month', 'National overview', 'Market Finder'],
+              desc: 'Get a feel for the platform',
+              features: ['National market overview', 'Market Finder (1 search/mo)', '1 market report/month', '1 deal analysis/month'],
               cta: 'Get started free',
               href: '/signup',
               highlight: false,
             },
             {
-              name: 'Starter',
-              price: '$19',
+              name: 'Analyst',
+              price: '$89',
               period: '/month',
-              desc: 'For active investors',
-              features: ['50 market reports/month', '20 deal analyses/month', 'Portfolio tracker (10 markets)', 'Historical performance charts', 'Priority support'],
-              cta: 'Start free trial',
+              desc: 'For active investors evaluating markets',
+              features: ['25 market reports/month', '15 deal analyses/month', 'Market Finder (10 searches/mo)', 'Portfolio tracker (5 markets)', 'Historical charts'],
+              cta: 'Get started',
               href: '/signup',
               highlight: true,
             },
             {
-              name: 'Pro',
-              price: '$49',
+              name: 'Executive',
+              price: '$149',
               period: '/month',
-              desc: 'For serious investors',
-              features: ['Unlimited market reports', 'Unlimited deal analyses', 'Unlimited portfolio markets', 'PDF export', 'API access (coming soon)'],
-              cta: 'Start free trial',
+              desc: 'For serious investors who need everything',
+              features: ['Unlimited market reports', 'Unlimited deal analyses', 'Market Finder (unlimited)', 'Portfolio tracker (20 markets)', 'PDF export', 'API access'],
+              cta: 'Get started',
               href: '/signup',
               highlight: false,
             },
@@ -559,8 +560,11 @@ export default function HomePage() {
               <div>
                 <p className="font-semibold text-stone-900 dark:text-white mb-3">Legal</p>
                 <div className="space-y-2">
-                  <a href="#" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Privacy Policy</a>
-                  <a href="#" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Terms of Service</a>
+                  <a href="/privacy" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Privacy Policy</a>
+                  <a href="/terms" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Terms of Service</a>
+                  <a href="/docs" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">API Docs</a>
+                  <a href="/affiliates" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Affiliate Program</a>
+                  <a href="/affiliates/login" className="block text-stone-500 dark:text-[#6b7280] hover:text-stone-900 dark:hover:text-white transition-colors">Affiliate Login</a>
                 </div>
               </div>
             </div>

@@ -116,7 +116,7 @@ function getPeakTrough(spark?: number[], labels?: string[]): { peak: number; pea
   return {
     peak, peakDate: labels[peakIdx] || '',
     trough, troughDate: labels[troughIdx] || '',
-    pctFromPeak: parseFloat(((current - peak) / peak * 100).toFixed(1))
+    pctFromPeak: parseFloat(((current - peak) / peak * 100).toFixed(1)) || 0
   }
 }
 
@@ -427,7 +427,7 @@ export default function MarketPage() {
                     </div>
                   </div>
                   <HistoryChart values={data.zhvi_spark} labels={data.zhvi_labels} color={(data.zhvi_value_yoy_pct ?? 0) >= 0 ? '#10b981' : '#ef4444'} />
-                  <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">24-month · Zillow ZHVI</p>
+                  <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">12-month trend</p>
                 </CardContent>
               </Card>
             )}
@@ -442,7 +442,7 @@ export default function MarketPage() {
                     {data.zori_rent_yoy_pct !== undefined && <TrendBadge pct={data.zori_rent_yoy_pct} />}
                   </div>
                   <HistoryChart values={data.zori_spark} labels={data.zori_labels} color={(data.zori_rent_yoy_pct ?? 0) >= 0 ? '#10b981' : '#ef4444'} />
-                  <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">24-month · Zillow ZORI</p>
+                  <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">12-month trend</p>
                 </CardContent>
               </Card>
             )}
@@ -609,7 +609,7 @@ export default function MarketPage() {
                 <CardTitle>
                   Building Permits
                   <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">
-                    {data.permits_metro} · FRED
+                    {data.permits_metro}
                   </span>
                 </CardTitle>
               </CardHeader>
@@ -662,7 +662,7 @@ export default function MarketPage() {
               <CardHeader>
                 <CardTitle>
                   Historical Performance vs National
-                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Indexed to 100 · Zillow</span>
+                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Indexed to 100</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -738,19 +738,145 @@ export default function MarketPage() {
             </Card>
           )}
 
-          {/* ── RENTCAST PLACEHOLDERS ── */}
-          <div>
-            <p className="text-xs font-medium text-stone-400 dark:text-[#4b5563] uppercase tracking-wide mb-3">Enhanced Data — Coming Soon</p>
-            <div className="grid grid-cols-3 gap-4">
-              <PlaceholderCard title="Price per Sq Ft" description="Median $/sqft by property type and bedroom count" badge="RentCast" />
-              <PlaceholderCard title="Days on Market" description="Average DOM, list-to-sale ratio, price drop frequency" badge="RentCast" />
-              <PlaceholderCard title="Active Listings" description="Current inventory, new listings, absorption rate" badge="RentCast" />
+          {/* ── MARKET ACTIVITY ── */}
+          {data && (
+          <div className="grid grid-cols-3 gap-4">
+            {/* Days on Market */}
+            <Card>
+              <CardHeader><CardTitle>Days on Market</CardTitle></CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-2xl font-bold text-stone-900 dark:text-white">
+                        {data.days_on_market ? Math.round(data.days_on_market) : '—'}
+                        <span className="text-sm font-normal text-stone-400 dark:text-[#6b7280] ml-1">days</span>
+                      </p>
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-0.5">Avg. sale DOM</p>
+                    </div>
+                    {data.rent_dom && (
+                      <div className="text-right">
+                        <p className="text-lg font-semibold text-stone-700 dark:text-[#d1d5db]">
+                          {Math.round(data.rent_dom)}
+                          <span className="text-sm font-normal text-stone-400 ml-1">days</span>
+                        </p>
+                        <p className="text-xs text-stone-400 dark:text-[#4b5563]">Avg. rental DOM</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Active Listings */}
+            <Card>
+              <CardHeader><CardTitle>Active Listings</CardTitle></CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-2xl font-bold text-stone-900 dark:text-white">
+                        {data.active_listings ?? '—'}
+                        <span className="text-sm font-normal text-stone-400 dark:text-[#6b7280] ml-1">for sale</span>
+                      </p>
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-0.5">
+                        {data.new_listings ? `${data.new_listings} new this month` : 'Current inventory'}
+                      </p>
+                    </div>
+                    {data.active_rentals && (
+                      <div className="text-right">
+                        <p className="text-lg font-semibold text-stone-700 dark:text-[#d1d5db]">
+                          {data.active_rentals}
+                          <span className="text-sm font-normal text-stone-400 ml-1">rentals</span>
+                        </p>
+                        <p className="text-xs text-stone-400 dark:text-[#4b5563]">Active rental listings</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Price per Sq Ft */}
+            <Card>
+              <CardHeader><CardTitle>Price per Sq Ft</CardTitle></CardHeader>
+              <CardContent>
+                <div className="flex items-end justify-between">
+                  <div>
+                    <p className="text-2xl font-bold text-stone-900 dark:text-white">
+                      {data.price_per_sqft ? `$${Math.round(data.price_per_sqft)}` : '—'}
+                      <span className="text-sm font-normal text-stone-400 dark:text-[#6b7280] ml-1">/sqft</span>
+                    </p>
+                    <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-0.5">Avg. sale price/sqft</p>
+                  </div>
+                  {data.rent_per_sqft && (
+                    <div className="text-right">
+                      <p className="text-lg font-semibold text-stone-700 dark:text-[#d1d5db]">
+                        ${data.rent_per_sqft.toFixed(2)}
+                        <span className="text-sm font-normal text-stone-400 ml-1">/sqft</span>
+                      </p>
+                      <p className="text-xs text-stone-400 dark:text-[#4b5563]">Avg. rent/sqft</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          )}
+
+          {/* ── PROPERTY TYPE BREAKDOWN ── */}
+          {data && ((data.rent_by_type && data.rent_by_type.length > 0) || (data.sale_by_type && data.sale_by_type.length > 0)) && (
+            <div className="grid grid-cols-2 gap-4">
+              {data.rent_by_type && data.rent_by_type.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle>Rental Market by Property Type</CardTitle></CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
+                      <span>Type</span>
+                      <span className="text-right">Median Rent</span>
+                      <span className="text-right">Avg DOM</span>
+                      <span className="text-right">Listings</span>
+                    </div>
+                    {data.rent_by_type.map((t) => (
+                      <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
+                        <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
+                        <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
+                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
+                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+              {data.sale_by_type && data.sale_by_type.length > 0 && (
+                <Card>
+                  <CardHeader><CardTitle>Sale Market by Property Type</CardTitle></CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
+                      <span>Type</span>
+                      <span className="text-right">Median Price</span>
+                      <span className="text-right">Avg DOM</span>
+                      <span className="text-right">Listings</span>
+                    </div>
+                    {data.sale_by_type.map((t) => (
+                      <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
+                        <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
+                        <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
+                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
+                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-4 mt-4">
+          )}
+
+            <div className="mt-4">
 
               {national && data ? (
                 <Card>
-                  <CardHeader><CardTitle>vs National Averages <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Zillow · BLS · FRED · {new Date(national.fetched_at).toLocaleDateString('en-US',{month:'short',year:'numeric'})}</span></CardTitle></CardHeader>
+                  <CardHeader><CardTitle>vs National Averages</CardTitle></CardHeader>
                   <CardContent>
                     <div className="space-y-2">
                       {[
@@ -838,10 +964,9 @@ export default function MarketPage() {
                   </CardContent>
                 </Card>
               ) : (
-                <PlaceholderCard title="National Benchmarks" description="Loading national averages..." badge="Zillow · BLS · FRED" />
+                <PlaceholderCard title="National Benchmarks" description="Loading national averages..." badge="" />
               )}
             </div>
-          </div>
 
           {/* ── AI ANALYSIS ── */}
           {(data.ai_narrative || data.ai_verdict) && (
@@ -849,7 +974,7 @@ export default function MarketPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   Investment Analysis
-                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563]">Powered by Claude · {new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'})}</span>
+                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563]">{new Date().toLocaleDateString('en-US', {month:'short', year:'numeric'})}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -926,7 +1051,7 @@ export default function MarketPage() {
 
           {data.cached_at && (
             <p className="text-xs text-stone-400 dark:text-[#4b5563] text-right">
-              Data as of {new Date(data.cached_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} · Sources: Zillow, Census, BLS, Walk Score, FBI UCR
+              Data as of {new Date(data.cached_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
             </p>
           )}
         </div>

@@ -18,6 +18,7 @@ export default function SignupPage() {
 
   async function handleSignup() {
     if (!email || !password) { setError('Email and password are required'); return }
+    const refCode = document.cookie.split('; ').find(r => r.startsWith('vd_ref='))?.split('=')[1] || null
     if (password !== confirmPassword) { setError('Passwords do not match'); return }
     if (password.length < 6) { setError('Password must be at least 6 characters'); return }
     setLoading(true); setError('')

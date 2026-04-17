@@ -400,7 +400,7 @@ export default function DealPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   Deal Analysis
-                  <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563]">Powered by Claude</span>
+                  
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">

@@ -1,5 +1,6 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, Suspense } from 'react'
+import { ReferralTracker } from '@/components/referral-tracker'
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -20,5 +21,5 @@ export default function HomeLayout({ children }: { children: React.ReactNode }) 
     }
   }, [])
 
-  return <div style={{background: 'white', minHeight: '100vh'}}>{children}</div>
+  return <div style={{background: 'white', minHeight: '100vh'}}><Suspense fallback={null}><ReferralTracker /></Suspense>{children}</div>
 }

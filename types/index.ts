@@ -1,4 +1,4 @@
-export type Plan = 'free' | 'starter' | 'growth' | 'pro'
+export type Plan = 'free' | 'analyst' | 'pro'
 
 export interface User {
   id: string
@@ -8,6 +8,8 @@ export interface User {
   deals_used: number
   reports_limit: number
   deals_limit: number
+  finder_used: number
+  finder_limit: number
   stripe_customer_id?: string
   created_at: string
 }
@@ -98,6 +100,17 @@ export interface ZipMarketSnapshot {
   permits_trend_dates?: string[]
   permits_national_trend?: number[]
   permits_national_latest?: number
+  // Market activity (RentCast)
+  rent_by_type?: Array<{ type: string; median: number; avg: number; dom: number; listings: number }>
+  sale_by_type?: Array<{ type: string; median: number; avg: number; dom: number; listings: number }>
+  price_per_sqft?: number
+  rent_per_sqft?: number
+  days_on_market?: number
+  active_listings?: number
+  new_listings?: number
+  rent_dom?: number
+  active_rentals?: number
+  avg_rent?: number
   // Gross yield
   gross_yield?: number
   cached_at?: string
@@ -193,18 +206,16 @@ export interface DealNarrativeAI {
   recommendation: 'buy' | 'pass' | 'negotiate'
 }
 
-export const PLAN_LIMITS: Record<Plan, { reports: number; deals: number }> = {
-  free:    { reports: 3,         deals: 1 },
-  starter: { reports: 30,        deals: 15 },
-  growth:  { reports: 100,       deals: 50 },
-  pro:     { reports: 999999,    deals: 999999 },
+export const PLAN_LIMITS: Record<Plan, { reports: number; deals: number; finder: number }> = {
+  free:    { reports: 1,      deals: 1,      finder: 1 },
+  analyst: { reports: 25,     deals: 15,     finder: 10 },
+  pro:     { reports: 999999, deals: 999999, finder: 999999 },
 }
 
-export const PLAN_PRICES: Record<Plan, number> = {
-  free:    0,
-  starter: 199,
-  growth:  299,
-  pro:     499,
+export const PLAN_PRICES: Record<Plan, { monthly: number; annual: number }> = {
+  free:    { monthly: 0,   annual: 0 },
+  analyst: { monthly: 89,  annual: 71 },
+  pro:     { monthly: 149, annual: 119 },
 }
 
 export interface NationalBenchmarks {

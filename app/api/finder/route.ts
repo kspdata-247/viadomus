@@ -1,12 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getClient } from '@/lib/ai/market-report'
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {
   const { query } = await req.json()
   if (!query) return NextResponse.json({ error: 'Query required' }, { status: 400 })
 
   const admin = createAdminClient()
+
+  // Auth and usage limit check
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const { data: userData } = await admin
+      .from('users')
+      .select('finder_used, finder_limit')
+      .eq('id', user.id)
+      .single()
+    if (userData && userData.finder_used >= userData.finder_limit) {
+      return NextResponse.json({ error: 'Market Finder limit reached. Please upgrade your plan.' }, { status: 403 })
+    }
+  }
 
   // Step 1: Ask Claude to extract filters from the query
   const client = getClient()
@@ -116,5 +131,9 @@ Return ONLY JSON: { "summary": "...", "insight": "..." }`
     insight = parsed.insight
   } catch {}
 
+  if (user) {
+    await admin.rpc('increment_finder_used', { user_id: user.id })
+    await admin.from('api_usage').insert({ user_id: user.id, endpoint: 'finder', zip: query })
+  }
   return NextResponse.json({ markets: scored, summary, insight, ranked_by: filters.ranked_by, total: scored.length })
 }

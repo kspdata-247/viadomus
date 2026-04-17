@@ -63,7 +63,7 @@ export default function NationalOverviewPage() {
             <Globe className="w-5 h-5 text-[#3b82f6]" />
             <h1 className="text-2xl font-bold text-stone-900 dark:text-white">US Real Estate Market</h1>
           </div>
-          <p className="text-stone-500 dark:text-[#6b7280] text-sm">National benchmarks · Updated monthly · Zillow, FRED, BLS</p>
+          <p className="text-stone-500 dark:text-[#6b7280] text-sm">National benchmarks · Updated monthly</p>
         </div>
         {national?.fetched_at && (
           <span className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">
@@ -76,9 +76,9 @@ export default function NationalOverviewPage() {
       {national && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Median Home Value', value: formatCurrency(national.median_home_value), trend: national.value_yoy, icon: Home, color: '#3b82f6', sub: 'Zillow ZHVI national' },
-            { label: 'Median Market Rent', value: formatCurrency(national.median_rent) + '/mo', trend: national.rent_yoy, icon: DollarSign, color: '#10b981', sub: 'Zillow ZORI national' },
-            { label: 'Vacancy Rate', value: national.vacancy_rate + '%', trend: null, icon: Building2, color: '#f59e0b', sub: 'FRED · rental vacancy' },
+            { label: 'Median Home Value', value: formatCurrency(national.median_home_value), trend: national.value_yoy, icon: Home, color: '#3b82f6', sub: 'National average' },
+            { label: 'Median Market Rent', value: formatCurrency(national.median_rent) + '/mo', trend: national.rent_yoy, icon: DollarSign, color: '#10b981', sub: 'National average' },
+            { label: 'Vacancy Rate', value: national.vacancy_rate + '%', trend: null, icon: Building2, color: '#f59e0b', sub: 'Rental vacancy rate' },
             { label: 'Unemployment', value: national.unemployment_rate + '%', trend: null, icon: Briefcase, color: '#8b5cf6', sub: 'BLS · latest month' },
           ].map(({ label, value, trend, icon: Icon, color, sub }) => (
             <Card key={label}>
@@ -103,7 +103,7 @@ export default function NationalOverviewPage() {
       {/* ── MORTGAGE + PERMITS TREND ── */}
       <div className="grid grid-cols-2 gap-4">
         <Card>
-          <CardHeader><CardTitle>30yr Mortgage Rate <span className="text-xs font-normal text-stone-400 ml-2">FRED · 12 months</span></CardTitle></CardHeader>
+          <CardHeader><CardTitle>30yr Mortgage Rate <span className="text-xs font-normal text-stone-400 ml-2">12 months</span></CardTitle></CardHeader>
           <CardContent>
             {mortgageHistory.length > 0 ? (
               <>
@@ -135,7 +135,7 @@ export default function NationalOverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>National Building Permits <span className="text-xs font-normal text-stone-400 ml-2">FRED · 12 months</span></CardTitle></CardHeader>
+          <CardHeader><CardTitle>National Building Permits <span className="text-xs font-normal text-stone-400 ml-2">12 months</span></CardTitle></CardHeader>
           <CardContent>
             {permitHistory.length > 0 ? (
               <>
@@ -172,7 +172,7 @@ export default function NationalOverviewPage() {
         <Card>
           <CardHeader>
             <CardTitle>Top Markets by Gross Yield
-              <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">Zillow · ranked by annual rent / value</span>
+              <span className="text-xs font-normal text-stone-400 dark:text-[#4b5563] ml-2">ranked by annual rent / value</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -270,7 +270,7 @@ export default function NationalOverviewPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-xs text-stone-500 dark:text-[#6b7280]">Sources</span>
-                    <span className="text-xs text-stone-400 dark:text-[#4b5563]">Zillow · FRED · BLS</span>
+                    
                   </div>
                 </div>
               </div>

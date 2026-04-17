@@ -148,6 +148,8 @@ Return ONLY this JSON:
     }
 
     await admin.from('deals').insert({ user_id: user.id, address, data: deal })
+    await admin.rpc('increment_deals_used', { user_id: user.id })
+    await admin.from('api_usage').insert({ user_id: user.id, endpoint: 'deal', zip: address })
     await admin.from('users').update({ deals_used: (userData?.deals_used ?? 0) + 1 }).eq('id', user.id)
 
     return NextResponse.json(deal)
