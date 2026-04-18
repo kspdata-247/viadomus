@@ -10,11 +10,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
   }
 
-  const { plan } = await req.json()
+  const { plan, billing } = await req.json()
   const appUrl = process.env.NEXT_PUBLIC_APP_URL!
 
   try {
-    const session = await createCheckoutSession(user.id, user.email!, plan, appUrl)
+    const session = await createCheckoutSession(user.id, user.email!, plan, billing || 'monthly', appUrl)
     return NextResponse.json({ url: session.url })
   } catch (err) {
     console.error('Checkout error:', err)
