@@ -1,4 +1,6 @@
 'use client'
+
+export const dynamic = 'force-dynamic'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding, BarChart2 } from 'lucide-react'

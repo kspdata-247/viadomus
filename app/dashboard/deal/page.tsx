@@ -1,4 +1,6 @@
 'use client'
+
+export const dynamic = 'force-dynamic'
 import { useState } from 'react'
 import { Calculator, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Building2, DollarSign, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'

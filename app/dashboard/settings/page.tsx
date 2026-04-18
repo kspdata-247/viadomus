@@ -1,4 +1,6 @@
 'use client'
+
+export const dynamic = 'force-dynamic'
 import { useState, useEffect } from 'react'
 import { Settings, User, Lock, Mail, CheckCircle, AlertCircle, Shield, Key as KeyIcon, Copy, RefreshCw, Eye, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
