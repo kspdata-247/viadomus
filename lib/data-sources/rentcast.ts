@@ -175,3 +175,32 @@ export async function getRentCastMarketData(zip: string): Promise<RentCastMarket
     return null
   }
 }
+
+export async function getPropertyAVM(address: string): Promise<{ price: number; priceRangeLow: number; priceRangeHigh: number } | null> {
+  try {
+    const encoded = encodeURIComponent(address)
+    const res = await fetch(`${BASE}/avm/value?address=${encoded}`, {
+      headers: { 'X-Api-Key': RENTCAST_API_KEY },
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    return { price: data.price, priceRangeLow: data.priceRangeLow, priceRangeHigh: data.priceRangeHigh }
+  } catch {
+    return null
+  }
+}
+
+export async function getRentalEstimate(address: string, bedrooms?: number): Promise<{ rent: number; rentRangeLow: number; rentRangeHigh: number } | null> {
+  try {
+    const encoded = encodeURIComponent(address)
+    const bedroomParam = bedrooms ? `&bedrooms=${bedrooms}` : ''
+    const res = await fetch(`${BASE}/avm/rent/long-term?address=${encoded}${bedroomParam}`, {
+      headers: { 'X-Api-Key': RENTCAST_API_KEY },
+    })
+    if (!res.ok) return null
+    const data = await res.json()
+    return { rent: data.rent, rentRangeLow: data.rentRangeLow, rentRangeHigh: data.rentRangeHigh }
+  } catch {
+    return null
+  }
+}
