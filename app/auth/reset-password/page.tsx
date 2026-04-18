@@ -1,0 +1,73 @@
+'use client'
+
+import { useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+
+export default function ResetPasswordPage() {
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const router = useRouter()
+
+  async function handleReset() {
+    if (!password) { setError('Password is required'); return }
+    if (password !== confirm) { setError('Passwords do not match'); return }
+    if (password.length < 6) { setError('Minimum 6 characters'); return }
+    setLoading(true)
+    setError('')
+    const supabase = createClient()
+    const { error: err } = await supabase.auth.updateUser({ password })
+    if (err) { setError(err.message); setLoading(false); return }
+    setDone(true)
+    setTimeout(() => router.push('/dashboard/overview'), 2000)
+  }
+
+  return (
+    <div className="min-h-screen bg-white flex items-center justify-center p-8">
+      <div className="w-full max-w-sm">
+        <Link href="/" className="font-bold text-stone-900 text-lg block mb-10">Viadomus</Link>
+        {done ? (
+          <div className="text-center">
+            <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-6 h-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold text-stone-900 mb-2">Password updated</h2>
+            <p className="text-stone-500 text-sm">Redirecting to dashboard...</p>
+          </div>
+        ) : (
+          <>
+            <h1 className="text-2xl font-bold text-stone-900 mb-1">Set new password</h1>
+            <p className="text-stone-500 text-sm mb-8">Choose a strong password for your account.</p>
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-stone-700 block mb-1.5">New password</label>
+                <input type="password" placeholder="Min. 6 characters" value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm" />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-stone-700 block mb-1.5">Confirm password</label>
+                <input type="password" placeholder="Repeat password" value={confirm}
+                  onChange={e => setConfirm(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleReset()}
+                  className="w-full px-3 py-2.5 rounded-lg border border-stone-200 text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm" />
+              </div>
+              {error && <p className="text-xs text-red-500">{error}</p>}
+              <button onClick={handleReset} disabled={loading}
+                className="w-full bg-blue-500 hover:bg-blue-600 disabled:opacity-50 text-white py-2.5 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2">
+                {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+                Update password
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
