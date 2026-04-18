@@ -109,7 +109,6 @@ export interface ZipMarketSnapshot {
   new_listings?: number
   rent_dom?: number
   active_rentals?: number
-  avg_rent?: number
   // Gross yield
   gross_yield?: number
   cached_at?: string
