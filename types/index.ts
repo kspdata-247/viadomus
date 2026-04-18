@@ -21,7 +21,6 @@ export interface ZipMarketSnapshot {
   median_sale_price_yoy?: number
   median_list_price?: number
   homes_sold?: number
-  days_on_market?: number
   inventory?: number
   months_supply?: number
   sale_to_list_ratio?: number
