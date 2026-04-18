@@ -1,7 +1,15 @@
 'use client'
 
 export const dynamic = 'force-dynamic'
-import { useState, useEffect } from 'react'
+
+export default function MarketPageWrapper() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" /></div>}>
+      <MarketPage />
+    </Suspense>
+  )
+}
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -143,7 +151,7 @@ function getRiskFactors(data: ZipMarketSnapshot): string[] {
   return risks
 }
 
-export default function MarketPage() {
+function MarketPage() {
   const [zip, setZip] = useState('')
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
