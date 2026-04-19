@@ -38,23 +38,7 @@ export default function LoginPage() {
       <div className="flex-1 flex items-center justify-center p-8">
         <div className="w-full max-w-sm">
           <Link href="/" className="inline-flex items-center gap-2 mb-10">
-            <div dangerouslySetInnerHTML={{__html: `<svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="56" height="56" rx="12" fill="#3b82f6"/>
-  <circle cx="16" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="16" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="16" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <path d="M10 14 L28 46 L46 14" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <circle cx="46" cy="14" r="5" fill="#93c5fd"/>
-</svg>`}} style={{width:28,height:28,display:"inline-block"}} />
+            <Logo size={28} />
             <span className="font-bold text-stone-900 text-lg">Viadomus</span>
           </Link>
 
@@ -119,23 +103,7 @@ export default function LoginPage() {
       {/* Right - Brand panel */}
       <div className="hidden md:flex flex-1 bg-[#0a0f1e] items-center justify-center p-12">
         <div className="max-w-sm text-center">
-          <div dangerouslySetInnerHTML={{__html: `<svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="56" height="56" rx="12" fill="#3b82f6"/>
-  <circle cx="16" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="20" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="16" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="28" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="16" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="24" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="32" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <circle cx="40" cy="36" r="2.5" fill="white" opacity="0.2"/>
-  <path d="M10 14 L28 46 L46 14" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <circle cx="46" cy="14" r="5" fill="#93c5fd"/>
-</svg>`}} style={{width:28,height:28,display:"inline-block"}} />
+          <Logo size={28} />
           <h2 className="text-2xl font-bold text-white mb-3">Institutional-grade market intelligence</h2>
           <p className="text-[#6b7280] text-sm leading-relaxed">
             Deep analysis for any of 26,000+ US residential markets. Find your next investment property with confidence.
