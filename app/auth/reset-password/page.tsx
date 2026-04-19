@@ -31,7 +31,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen bg-white flex items-center justify-center p-8">
       <div className="w-full max-w-sm">
         <Link href="/" className="inline-flex items-center gap-2 mb-10">
-          <Logo className="w-7 h-7" />
+          <Logo size={28} />
           <span className="font-bold text-stone-900 text-lg">Viadomus</span>
         </Link>
         {done ? (
