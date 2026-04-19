@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Logo } from '@/components/logo'
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
@@ -29,7 +30,10 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-8">
       <div className="w-full max-w-sm">
-        <Link href="/" className="font-bold text-stone-900 text-lg block mb-10">Viadomus</Link>
+        <Link href="/" className="inline-flex items-center gap-2 mb-10">
+          <Logo className="w-7 h-7" />
+          <span className="font-bold text-stone-900 text-lg">Viadomus</span>
+        </Link>
         {done ? (
           <div className="text-center">
             <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
