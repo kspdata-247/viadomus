@@ -80,7 +80,7 @@ export default function HomePage() {
             </div>
             <h1 className="text-5xl md:text-6xl font-bold leading-tight mb-6 tracking-tight">
               Know exactly where to invest<br />
-              <span className="text-[#3b82f6]">in US real estate.</span>
+              <span className="text-[#3b82f6]">in US retail real estate.</span>
             </h1>
             <p className="text-lg text-stone-500 dark:text-[#6b7280] mb-8 leading-relaxed">
               Institutional-grade real estate intelligence for independent investors.
