@@ -61,19 +61,29 @@ export default function DealPage() {
         body: JSON.stringify({ text: pasteText }),
       })
       const json = await res.json()
-      if (json.address) setForm(f => ({
-        ...f,
-        address: json.address || f.address,
-        purchase_price: json.purchase_price ? String(json.purchase_price) : f.purchase_price,
-        bedrooms: json.bedrooms ? String(json.bedrooms) : f.bedrooms,
-        monthly_rent: json.monthly_rent ? String(json.monthly_rent) : f.monthly_rent,
-        property_tax_annual: json.property_tax_annual ? String(json.property_tax_annual) : f.property_tax_annual,
-        down_payment_pct: json.down_payment_pct ? String(json.down_payment_pct) : f.down_payment_pct,
-        interest_rate: json.interest_rate ? String(json.interest_rate) : f.interest_rate,
-      }))
-      setShowPaste(false)
-      setPasteText('')
-    } catch {}
+      if (json.error) {
+        alert(json.error)
+        return
+      }
+      if (json.address || json.purchase_price) {
+        setForm(f => ({
+          ...f,
+          address: json.address || f.address,
+          purchase_price: json.purchase_price ? String(json.purchase_price) : f.purchase_price,
+          bedrooms: json.bedrooms ? String(json.bedrooms) : f.bedrooms,
+          monthly_rent: json.monthly_rent ? String(json.monthly_rent) : f.monthly_rent,
+          property_tax_annual: json.property_tax_annual ? String(json.property_tax_annual) : f.property_tax_annual,
+          down_payment_pct: json.down_payment_pct ? String(json.down_payment_pct) : f.down_payment_pct,
+          interest_rate: json.interest_rate ? String(json.interest_rate) : f.interest_rate,
+        }))
+        setShowPaste(false)
+        setPasteText('')
+      } else {
+        alert('Could not extract property details. Please check the listing and try again.')
+      }
+    } catch (e) {
+      alert('Failed to extract details. Please try again.')
+    }
     finally { setPasteLoading(false) }
   }
 
