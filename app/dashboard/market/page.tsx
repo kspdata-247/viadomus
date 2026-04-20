@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatCurrency, formatPct, scoreBg } from '@/lib/utils'
 import { ZipMarketSnapshot } from '@/types'
+import { createClient } from '@/lib/supabase/client'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 
 function TrendBadge({ pct }: { pct: number }) {
@@ -157,11 +158,21 @@ function MarketPage() {
   const [data, setData] = useState<ZipMarketSnapshot | null>(null)
   const [error, setError] = useState('')
   const searchParams = useSearchParams()
+  const supabase = createClient()
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!user) return
+      supabase.from('users').select('plan').eq('id', user.id).single()
+        .then(({ data }) => { if (data?.plan) setUserPlan(data.plan) })
+    })
+  }, [])
   const [comparables, setComparables] = useState<any[]>([])
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
   const [national, setNational] = useState<any>(null)
   const [historical, setHistorical] = useState<any>(null)
+  const [userPlan, setUserPlan] = useState<string>('free')
 
   useEffect(() => {
     const urlZip = searchParams.get('zip')
@@ -678,7 +689,14 @@ function MarketPage() {
           )}
 
           {/* ── HISTORICAL PERFORMANCE ── */}
-          {historical?.value_history?.length > 0 && (
+          {(userPlan === 'free') && (
+            <div className="rounded-xl border border-dashed border-stone-200 dark:border-[#1f2937] p-8 text-center">
+              <p className="text-sm font-medium text-stone-700 dark:text-white mb-1">Historical Performance Charts</p>
+              <p className="text-xs text-stone-400 dark:text-[#6b7280] mb-4">Long-term market performance vs national averages. Available on Analyst and Executive plans.</p>
+              <a href="/dashboard/billing" className="inline-flex items-center gap-2 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors">Upgrade to Analyst</a>
+            </div>
+          )}
+          {historical?.value_history?.length > 0 && (userPlan === 'analyst' || userPlan === 'pro') && (
             <Card>
               <CardHeader>
                 <CardTitle>
