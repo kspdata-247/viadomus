@@ -98,7 +98,7 @@ export default function HomePage() {
           </div>
           <div className="relative">
             <div className="rounded-xl overflow-hidden shadow-2xl border border-stone-200 dark:border-[#1f2937]">
-              <img src="/screenshot3.png" alt="Viadomus market intelligence dashboard" className="w-full object-cover object-top" style={{maxHeight: "520px"}} />
+              <img src="/main.png" alt="Viadomus market intelligence dashboard" className="w-full" />
             </div>
             <div className="absolute -bottom-4 -left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-3 shadow-lg">
               <div className="flex items-center gap-2">
