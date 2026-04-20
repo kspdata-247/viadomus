@@ -197,7 +197,7 @@ export default function DealPage() {
               />
               <button
                 onClick={() => fetchAVM(form.address)}
-                disabled={avmLoading || !form.address}
+                disabled={avmLoading || form.address.length < 5}
                 className="px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-40 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0"
               >
                 {avmLoading ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
