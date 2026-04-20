@@ -180,8 +180,9 @@ export async function GET(req: NextRequest) {
 
     // Increment usage
     if (user) {
-      await admin.rpc('increment_reports_used', { user_id: user.id })
-      await admin.from('api_usage').insert({ user_id: user.id, endpoint: 'market', zip })
+      await admin.from('users')
+        .update({ reports_used: (userData?.reports_used ?? 0) + 1 })
+        .eq('id', user.id)
     }
 
     return NextResponse.json({ ...snapshot, cached: false })
