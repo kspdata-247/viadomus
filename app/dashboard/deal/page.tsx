@@ -150,7 +150,7 @@ export default function DealPage() {
         <CardContent className="space-y-4">
           {/* Paste listing */}
           <div className="flex items-center justify-between">
-            <p className="text-xs text-stone-500 dark:text-[#6b7280]">Paste listing text and we'll extract the details. Note: Zillow/Redfin links won't work — copy the text instead.</p>
+            <p className="text-xs text-stone-500 dark:text-[#6b7280]">Copy the listing text from Zillow, Redfin or any site and paste it here — we'll extract the details automatically.</p>
             <button onClick={() => setShowPaste(s => !s)}
               className="text-xs font-medium text-[#3b82f6] hover:underline shrink-0 ml-3">
               {showPaste ? 'Hide' : '+ Paste listing'}

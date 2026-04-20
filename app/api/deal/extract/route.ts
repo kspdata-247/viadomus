@@ -7,24 +7,10 @@ export async function POST(req: NextRequest) {
   const { text } = await req.json()
   if (!text?.trim()) return NextResponse.json({ error: 'No text provided' }, { status: 400 })
 
-  // If it looks like a URL, fetch the page content first
+  // Reject URLs - major listing sites block server-side fetching
   let content = text
   if (text.trim().startsWith('http')) {
-    try {
-      const res = await fetch(text.trim(), {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Viadomus/1.0)' },
-        signal: AbortSignal.timeout(8000),
-      })
-      if (res.ok) {
-        const html = await res.text()
-        // Strip HTML tags and collapse whitespace
-        content = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 8000)
-      } else {
-        return NextResponse.json({ error: 'Zillow, Redfin and Realtor.com block automated access. Please copy and paste the listing text directly instead.' }, { status: 400 })
-      }
-    } catch {
-      return NextResponse.json({ error: 'Could not reach that URL. Please paste the listing text directly instead.' }, { status: 400 })
-    }
+    return NextResponse.json({ error: 'Links from Zillow, Redfin and other listing sites cannot be fetched automatically. Please copy the listing text and paste it here instead.' }, { status: 400 })
   }
 
   try {
