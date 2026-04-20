@@ -213,6 +213,10 @@ function MarketPage() {
           .then(d => setNational(d))
           .catch(() => {})
       }
+      fetch('/api/historical?zip=' + newZip)
+        .then(r => r.json())
+        .then(d => setHistorical(d))
+        .catch(() => {})
     } catch { setError('Network error. Please try again.') }
     finally { setLoading(false) }
   }
