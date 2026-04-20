@@ -69,7 +69,14 @@ export default function FinderPage() {
               <Search className="w-4 h-4" /> Find Markets
             </Button>
           </div>
-          {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
+          {error && (
+            <p className="text-sm text-red-600 mt-2">
+              {error}
+              {error.toLowerCase().includes('limit reached') && (
+                <Link href="/dashboard/billing" className="ml-2 text-blue-500 underline hover:text-blue-400 font-medium">Upgrade your plan →</Link>
+              )}
+            </p>
+          )}
 
           {/* Example queries */}
           {!results && !loading && (

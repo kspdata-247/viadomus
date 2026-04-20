@@ -11,6 +11,7 @@ export default function MarketPageWrapper() {
 }
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { Search, TrendingUp, TrendingDown, Minus, Lock, Building2, Users, Briefcase, MapPin, ShieldCheck, Train, Bike, PersonStanding, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -281,6 +282,12 @@ function MarketPage() {
           <Search className="w-4 h-4" /> Analyse
         </Button>
       </div>
+      {error && error.toLowerCase().includes('limit reached') && (
+        <p className="text-sm text-red-600 -mt-4 mb-6">
+          {error}
+          <Link href="/dashboard/billing" className="ml-2 text-blue-500 underline hover:text-blue-400 font-medium">Upgrade your plan →</Link>
+        </p>
+      )}
 
       {/* ── EMPTY STATE ── */}
       {!loading && !data && (

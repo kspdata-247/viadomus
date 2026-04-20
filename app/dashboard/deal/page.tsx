@@ -2,6 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 import { useState } from 'react'
+import Link from 'next/link'
 import { Calculator, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Building2, DollarSign, BarChart2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -246,7 +247,14 @@ export default function DealPage() {
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && (
+            <p className="text-sm text-red-600">
+              {error}
+              {error.toLowerCase().includes('limit reached') && (
+                <Link href="/dashboard/billing" className="ml-2 text-blue-500 underline hover:text-blue-400 font-medium">Upgrade your plan →</Link>
+              )}
+            </p>
+          )}
           <Button onClick={handleAnalyse} loading={loading} size="lg">
             <BarChart2 className="w-4 h-4" /> Analyse Deal
           </Button>
