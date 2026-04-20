@@ -66,7 +66,7 @@ export default function DealPage() {
     down_payment_pct: '20',
     interest_rate: '6.37',
     loan_term_years: '30',
-    bedrooms: '3',
+    bedrooms: '',
     monthly_rent: '',
     vacancy_rate: '8',
     management_fee_pct: '8',
@@ -163,12 +163,20 @@ export default function DealPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <div className="mb-6">
-        <div className="flex items-center gap-2 mb-1">
-          <Calculator className="w-5 h-5 text-[#3b82f6]" />
-          <h1 className="text-2xl font-bold text-stone-900 dark:text-white">Deal Analyser</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <Calculator className="w-5 h-5 text-[#3b82f6]" />
+            <h1 className="text-2xl font-bold text-stone-900 dark:text-white">Deal Analyser</h1>
+          </div>
+          <p className="text-stone-500 dark:text-[#6b7280] text-sm">Full investment analysis — cashflow, returns, 5-year projection, instant verdict</p>
         </div>
-        <p className="text-stone-500 dark:text-[#6b7280] text-sm">Full investment analysis — cashflow, returns, 5-year projection, instant verdict</p>
+        {result && (
+          <button onClick={() => { setResult(null); setError(''); setForm({ address: '', purchase_price: '', down_payment_pct: '20', interest_rate: '6.37', loan_term_years: '30', bedrooms: '', monthly_rent: '', vacancy_rate: '8', management_fee_pct: '8', property_tax_annual: '', insurance_annual: '1800', maintenance_pct: '1', capex_pct: '0.5' }); setAvmLoaded(false) }}
+            className="flex items-center gap-2 px-4 py-2 bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/15 text-stone-700 dark:text-white rounded-lg text-sm font-medium transition-colors">
+            + New Analysis
+          </button>
+        )}
       </div>
 
       {/* ── INPUT FORM ── */}
@@ -202,7 +210,7 @@ export default function DealPage() {
                 Property data found — price and rent pre-filled from market data
               </p>
             )}
-            <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">Enter the full address and we'll look up the estimated value and rent automatically</p>
+            <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">Enter the full address and click Look up — we'll auto-fill price and rent from market data. You can adjust any values before analysing.</p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
