@@ -299,8 +299,8 @@ function MarketPage() {
       )}
 
       {data && !loading && (
-        <button onClick={handleReset} className="flex items-center gap-1.5 text-sm text-stone-400 hover:text-stone-700 dark:hover:text-white transition-colors mb-4">← New search</button>
         <div className="space-y-4">
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-sm text-stone-400 hover:text-stone-700 dark:hover:text-white transition-colors mb-2">← New search</button>
 
           {/* ── HERO ── */}
           <Card>
