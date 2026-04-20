@@ -277,7 +277,7 @@ function MarketPage() {
       <div className="flex gap-3 mb-6">
         <Input placeholder="Enter zip code (e.g. 43215)" value={zip}
           onChange={e => setZip(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSearch()}
-          error={error} className="max-w-xs" />
+          error={error && !error.toLowerCase().includes('limit reached') ? error : undefined} className="max-w-xs" />
         <Button onClick={handleSearch} loading={loading}>
           <Search className="w-4 h-4" /> Analyse
         </Button>
