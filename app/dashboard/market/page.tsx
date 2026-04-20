@@ -196,6 +196,12 @@ function MarketPage() {
         .then(r => r.json())
         .then(d => setComparables(d.comparables || []))
         .catch(() => {})
+      if (!national) {
+        fetch('/api/national')
+          .then(r => r.json())
+          .then(d => setNational(d))
+          .catch(() => {})
+      }
     } catch { setError('Network error. Please try again.') }
     finally { setLoading(false) }
   }
