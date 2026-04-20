@@ -33,6 +33,33 @@ export default function DealPage() {
   const [showPaste, setShowPaste] = useState(false)
   const [result, setResult] = useState<DealAnalysis | null>(null)
   const [error, setError] = useState('')
+  const [avmLoading, setAvmLoading] = useState(false)
+  const [avmLoaded, setAvmLoaded] = useState(false)
+
+  async function fetchAVM(address: string) {
+    if (!address || address.length < 10) return
+    setAvmLoading(true)
+    setAvmLoaded(false)
+    try {
+      const res = await fetch('/api/deal/avm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address }),
+      })
+      const json = await res.json()
+      if (res.ok && (json.purchase_price || json.monthly_rent)) {
+        setForm(f => ({
+          ...f,
+          purchase_price: json.purchase_price ? String(json.purchase_price) : f.purchase_price,
+          monthly_rent: json.monthly_rent ? String(json.monthly_rent) : f.monthly_rent,
+          bedrooms: json.bedrooms ? String(json.bedrooms) : f.bedrooms,
+        }))
+        setAvmLoaded(true)
+      }
+    } catch {}
+    finally { setAvmLoading(false) }
+  }
+
   const [form, setForm] = useState({
     address: '',
     purchase_price: '',
@@ -148,30 +175,35 @@ export default function DealPage() {
       <Card className="mb-6">
         <CardHeader><CardTitle>Property Details</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {/* Paste listing */}
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-stone-500 dark:text-[#6b7280]">Copy the listing text from Zillow, Redfin or any site and paste it here — we'll extract the details automatically.</p>
-            <button onClick={() => setShowPaste(s => !s)}
-              className="text-xs font-medium text-[#3b82f6] hover:underline shrink-0 ml-3">
-              {showPaste ? 'Hide' : '+ Paste listing'}
-            </button>
-          </div>
-          {showPaste && (
-            <div className="space-y-2">
-              <textarea
-                className="w-full h-32 text-sm p-3 rounded-lg border border-stone-200 dark:border-[#1f2937] bg-white dark:bg-[#0d1117] text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#3b82f6] resize-none"
-                placeholder="Paste any listing text, Zillow description, address, or property details here..."
-                value={pasteText}
-                onChange={e => setPasteText(e.target.value)}
+          {/* Address first - auto lookup */}
+          <div>
+            <label className="text-sm font-medium text-stone-700 dark:text-[#d1d5db] block mb-1.5">Property Address</label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="130 Water St APT 7K, New York, NY 10005"
+                value={form.address}
+                onChange={e => set('address', e.target.value)}
+                onBlur={e => fetchAVM(e.target.value)}
+                className="flex-1 px-3 py-2 rounded-lg border border-stone-200 dark:border-[#1f2937] bg-white dark:bg-[#0d1117] text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-[#4b5563] text-sm focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/20 focus:border-[#3b82f6]"
               />
-              <Button onClick={handleExtract} loading={pasteLoading} size="sm">
-                Extract Details
-              </Button>
+              <button
+                onClick={() => fetchAVM(form.address)}
+                disabled={avmLoading || !form.address}
+                className="px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] disabled:opacity-40 text-white rounded-lg text-sm font-medium transition-colors flex items-center gap-2 shrink-0"
+              >
+                {avmLoading ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : null}
+                {avmLoading ? 'Looking up...' : 'Look up'}
+              </button>
             </div>
-          )}
-
-          <Input label="Property Address" placeholder="123 Main St, Columbus, OH 43215"
-            value={form.address} onChange={e => set('address', e.target.value)} />
+            {avmLoaded && (
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1.5 flex items-center gap-1">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg>
+                Property data found — price and rent pre-filled from market data
+              </p>
+            )}
+            <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-1">Enter the full address and we'll look up the estimated value and rent automatically</p>
+          </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Input label="Purchase Price ($)" placeholder="344000" type="number"
