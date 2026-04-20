@@ -25,8 +25,19 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Check cache
   const admin = createAdminClient()
+
+  // Check user limits FIRST
+  let userData: any = null
+  if (user) {
+    const { data } = await admin.from('users').select('plan, reports_used, reports_limit').eq('id', user.id).single()
+    userData = data
+    if (userData && userData.reports_used >= userData.reports_limit) {
+      return NextResponse.json({ error: 'Report limit reached. Please upgrade your plan.' }, { status: 403 })
+    }
+  }
+
+  // Check cache after limit check
   const { data: cached } = await admin
     .from('market_cache')
     .select('data, cached_at')
@@ -36,22 +47,13 @@ export async function GET(req: NextRequest) {
   if (cached) {
     const age = (Date.now() - new Date(cached.cached_at).getTime()) / (1000 * 60 * 60 * 24)
     if (age < CACHE_TTL_DAYS) {
+      if (user && userData) {
+        await admin.from('users').update({ reports_used: (userData.reports_used ?? 0) + 1 }).eq('id', user.id)
+      }
       return NextResponse.json({ ...cached.data, cached: true })
     }
   }
 
-  // Check user limits
-  if (user) {
-    const { data: userData } = await admin
-      .from('users')
-      .select('plan, reports_used, reports_limit')
-      .eq('id', user.id)
-      .single()
-
-    if (userData && userData.reports_used >= userData.reports_limit) {
-      return NextResponse.json({ error: 'Report limit reached. Please upgrade your plan.' }, { status: 403 })
-    }
-  }
 
   try {
     // Fetch free data sources in parallel
