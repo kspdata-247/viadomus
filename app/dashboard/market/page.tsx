@@ -200,6 +200,10 @@ function MarketPage() {
     finally { setLoading(false) }
   }
 
+  function handleReset() {
+    setData(null); setZip(''); setError(''); setComparables([])
+  }
+
   async function handleSearch() {
     if (!/^\d{5}$/.test(zip)) { setError('Enter a valid 5-digit zip code'); return }
     setError(''); setLoading(true); setData(null)
@@ -274,7 +278,7 @@ function MarketPage() {
                 { zip: '77076', city: 'Houston, TX', yield: '12.78%' },
                 { zip: '44132', city: 'Euclid, OH', yield: '12.32%' },
               ].map(({ zip, city, yield: y }) => (
-                <button key={zip} onClick={() => { setZip(zip); setTimeout(() => handleSearch(), 50) }}
+                <button key={zip} onClick={() => searchZip(zip)}
                   className="text-left p-3 rounded-lg border border-stone-200 dark:border-[#1f2937] hover:border-[#3b82f6] hover:bg-blue-50 dark:hover:bg-blue-500/5 transition-colors">
                   <p className="text-xs text-stone-400 dark:text-[#4b5563]">{zip}</p>
                   <p className="text-sm font-medium text-stone-900 dark:text-white">{city}</p>
@@ -295,6 +299,10 @@ function MarketPage() {
       )}
 
       {data && !loading && (
+        <button onClick={handleReset} className="flex items-center gap-1.5 text-sm text-stone-400 hover:text-stone-700 dark:hover:text-white transition-colors mb-4">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          New search
+        </button>
         <div className="space-y-4">
 
           {/* ── HERO ── */}
