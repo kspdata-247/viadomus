@@ -690,10 +690,31 @@ function MarketPage() {
 
           {/* ── HISTORICAL PERFORMANCE ── */}
           {(userPlan === 'free') && (
-            <div className="rounded-xl border border-dashed border-stone-200 dark:border-[#1f2937] p-8 text-center">
-              <p className="text-sm font-medium text-stone-700 dark:text-white mb-1">Historical Performance Charts</p>
-              <p className="text-xs text-stone-400 dark:text-[#6b7280] mb-4">Long-term market performance vs national averages. Available on Analyst and Executive plans.</p>
-              <a href="/dashboard/billing" className="inline-flex items-center gap-2 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors">Upgrade to Analyst</a>
+            <div className="relative rounded-xl overflow-hidden border border-stone-200 dark:border-[#1f2937]">
+              {/* Fake blurred chart */}
+              <div className="p-6 select-none pointer-events-none" style={{filter: 'blur(6px)', opacity: 0.4}}>
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-sm font-semibold text-stone-900 dark:text-white">Historical Performance vs National</p>
+                  <span className="text-xs text-stone-400">Indexed to 100</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3"><p className="text-xs text-stone-500 mb-1">Home Value Growth</p><p className="text-xl font-bold text-emerald-600">+42.3%</p><p className="text-xs text-stone-400">vs +81.1% US avg</p></div>
+                  <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3"><p className="text-xs text-stone-500 mb-1">Rent Growth</p><p className="text-xl font-bold text-emerald-600">+28.7%</p><p className="text-xs text-stone-400">vs +42.4% US avg</p></div>
+                </div>
+                <div className="h-32 bg-stone-100 dark:bg-[#0d1117] rounded-lg" />
+                <div className="h-32 bg-stone-100 dark:bg-[#0d1117] rounded-lg mt-4" />
+              </div>
+              {/* Overlay */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/60 dark:bg-[#111827]/70 backdrop-blur-[2px]">
+                <div className="text-center px-6">
+                  <div className="w-10 h-10 bg-stone-100 dark:bg-white/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Lock className="w-5 h-5 text-stone-500 dark:text-white" />
+                  </div>
+                  <p className="text-sm font-semibold text-stone-900 dark:text-white mb-1">Historical Performance Charts</p>
+                  <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-4 max-w-xs">Long-term market performance vs national averages. Available on Analyst and Executive plans.</p>
+                  <a href="/dashboard/billing" className="inline-flex items-center gap-2 px-4 py-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-lg text-sm font-medium transition-colors">Upgrade to Analyst →</a>
+                </div>
+              </div>
             </div>
           )}
           {historical?.value_history?.length > 0 && (userPlan === 'analyst' || userPlan === 'pro') && (
