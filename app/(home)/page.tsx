@@ -98,7 +98,7 @@ export default function HomePage() {
           </div>
           <div className="relative">
             <div className="rounded-xl overflow-hidden shadow-2xl border border-stone-200 dark:border-[#1f2937]">
-              <img src="/nationwidereport.png" alt="Viadomus market intelligence dashboard" className="w-full object-cover object-top" />
+              <img src="/screenshot3.png" alt="Viadomus market intelligence dashboard" className="w-full object-cover object-top" style={{maxHeight: "520px"}} />
             </div>
             <div className="absolute -bottom-4 -left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-3 shadow-lg">
               <div className="flex items-center gap-2">
@@ -169,14 +169,14 @@ export default function HomePage() {
               </ul>
             </div>
             <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937]">
-              <img src="/marketreport1.png" alt="Market report" className="w-full" />
+              <img src="/screenshot1.png" alt="Market report" className="w-full" />
             </div>
           </div>
 
           {/* Feature 2 - National Overview */}
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937] order-2 md:order-1">
-              <img src="/nationwidereport.png" alt="National overview" className="w-full" />
+              <img src="/screenshot3.png" alt="National overview" className="w-full" />
             </div>
             <div className="order-1 md:order-2">
               <div className="inline-flex items-center gap-2 bg-purple-100 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
@@ -226,14 +226,14 @@ export default function HomePage() {
               </ul>
             </div>
             <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937]">
-              <img src="/deal_analyzer.png" alt="Deal analyser" className="w-full" />
+              <img src="/screenshot2.png" alt="Deal analyser" className="w-full" />
             </div>
           </div>
 
           {/* Feature 4 - Portfolio */}
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div className="rounded-xl overflow-hidden shadow-xl border border-stone-200 dark:border-[#1f2937] order-2 md:order-1">
-              <img src="/portfolio.png" alt="Portfolio view" className="w-full" />
+              <img src="/screenshot2.png" alt="Portfolio view" className="w-full" />
             </div>
             <div className="order-1 md:order-2">
               <div className="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold px-3 py-1 rounded-full mb-4 uppercase tracking-wide">
