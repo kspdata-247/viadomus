@@ -19,7 +19,7 @@ export async function getNationalBenchmarks(): Promise<NationalBenchmarks> {
 
   const [homeValueRes, rentRes, vacancyRes, unemploymentRes] = await Promise.allSettled([
     fetchFREDSeries('MSPUS'),
-    fetchFREDSeries('CUSR0000SEHA'),
+    fetchFREDSeries('MEDNAINUSM052N'),
     fetchFREDVacancy(),
     fetchBLSUnemployment(),
   ])
