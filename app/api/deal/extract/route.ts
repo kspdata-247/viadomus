@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
         // Strip HTML tags and collapse whitespace
         content = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 8000)
       } else {
-        return NextResponse.json({ error: 'Could not fetch that URL. Please paste the listing text directly instead.' }, { status: 400 })
+        return NextResponse.json({ error: 'Zillow, Redfin and Realtor.com block automated access. Please copy and paste the listing text directly instead.' }, { status: 400 })
       }
     } catch {
       return NextResponse.json({ error: 'Could not reach that URL. Please paste the listing text directly instead.' }, { status: 400 })
