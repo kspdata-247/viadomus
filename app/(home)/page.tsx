@@ -100,7 +100,7 @@ export default function HomePage() {
             <div className="rounded-xl overflow-hidden shadow-2xl border border-stone-200 dark:border-[#1f2937]">
               <img src="/main.png" alt="Viadomus market intelligence dashboard" className="w-full" />
             </div>
-            <div className="absolute -bottom-4 -left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-3 shadow-lg">
+            <div className="absolute bottom-2 left-2 sm:-bottom-4 sm:-left-4 bg-white dark:bg-[#111827] border border-stone-200 dark:border-[#1f2937] rounded-xl p-2 sm:p-3 shadow-lg max-w-[90%]">
               <div className="flex items-center gap-2">
                 <Logo />
                 <div>
@@ -429,7 +429,7 @@ export default function HomePage() {
             Viadomus gives independent investors institutional-grade intelligence — vacancy rates, supply pipeline, 
             crime data, historical performance, deal analysis — at a price that makes sense.
           </p>
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto text-sm mt-8">
             <div className="text-left p-4 bg-white dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937]">
               <p className="font-semibold text-stone-400 dark:text-[#4b5563] mb-2">Free tools</p>
               <p className="text-stone-500 dark:text-[#6b7280]">Basic price data only. No rental analysis, no market signals, no investment verdict.</p>
