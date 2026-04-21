@@ -404,7 +404,7 @@ function MarketPage() {
                           className="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-300 dark:text-[#4b5563] cursor-not-allowed">
                           Export PDF
                         </button>
-                        <span className="text-[10px] text-stone-400 dark:text-[#6b7280]">Executive only</span>
+                        <span className="text-[10px] text-stone-400 dark:text-[#6b7280]">Available on Executive tier only</span>
                         <Link href="/dashboard/billing" className="text-xs text-[#3b82f6] hover:underline">Upgrade</Link>
                       </div>
                     )
