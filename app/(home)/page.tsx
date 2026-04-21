@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { TrendingUp, ArrowRight, Search, BarChart2, Briefcase, Globe, Sparkles, CheckCircle, ChevronRight } from 'lucide-react'
 
 // Force light mode on homepage
@@ -33,7 +34,7 @@ function NavButtons() {
   }, [])
   if (!checked) return <div className="w-32 h-9" />
   if (user) return (
-    <Link href="/dashboard/market" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
+    <Link href="/dashboard/overview" className="text-sm bg-[#3b82f6] hover:bg-[#2563eb] text-white px-4 py-2 rounded-lg transition-colors font-medium">
       Open Dashboard
     </Link>
   )
@@ -49,6 +50,14 @@ function NavButtons() {
 
 export default function HomePage() {
   useLightMode()
+  const router = useRouter()
+  useEffect(() => {
+    import('@/lib/supabase/client').then(({ createClient }) => {
+      createClient().auth.getUser().then(({ data }) => {
+        if (data.user) router.replace('/dashboard/overview')
+      })
+    })
+  }, [router])
   return (
     <div className="min-h-screen bg-white text-stone-900" style={{colorScheme: 'light'}}>
 
@@ -90,7 +99,7 @@ export default function HomePage() {
               <Link href="/signup" className="flex items-center gap-2 bg-[#3b82f6] hover:bg-[#2563eb] text-white px-6 py-3 rounded-lg font-semibold transition-colors">
                 Get started free <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/dashboard/market" className="flex items-center gap-2 bg-stone-100 dark:bg-[#111827] hover:bg-stone-200 dark:hover:bg-[#1f2937] text-stone-700 dark:text-white px-6 py-3 rounded-lg font-semibold border border-stone-200 dark:border-[#1f2937] transition-colors">
+              <Link href="/dashboard/overview" className="flex items-center gap-2 bg-stone-100 dark:bg-[#111827] hover:bg-stone-200 dark:hover:bg-[#1f2937] text-stone-700 dark:text-white px-6 py-3 rounded-lg font-semibold border border-stone-200 dark:border-[#1f2937] transition-colors">
                 See a sample report
               </Link>
             </div>

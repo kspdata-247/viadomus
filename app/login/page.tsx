@@ -20,7 +20,7 @@ export default function LoginPage() {
     const supabase = createClient()
     const { error: err } = await supabase.auth.signInWithPassword({ email, password })
     if (err) { setError(err.message); setLoading(false); return }
-    router.push('/dashboard/market')
+    router.push('/dashboard/overview')
   }
 
   async function handleGoogle() {
