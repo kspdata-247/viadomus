@@ -196,6 +196,7 @@ export default function AdminPage() {
                           reports_limit: e.target.value === 'pro' ? 999999 : e.target.value === 'analyst' ? 25 : 1,
                           deals_limit: e.target.value === 'pro' ? 999999 : e.target.value === 'analyst' ? 15 : 1,
                           finder_limit: e.target.value === 'pro' ? 999999 : e.target.value === 'analyst' ? 10 : 1,
+                          pdf_exports_limit: e.target.value === 'pro' ? 9999 : 0,
                           api_limit_market: e.target.value === 'pro' ? 500 : 0,
                           api_limit_deal: e.target.value === 'pro' ? 200 : 0,
                           api_limit_search: e.target.value === 'pro' ? 100 : 0,
