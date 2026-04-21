@@ -173,16 +173,21 @@ function MarketPage() {
   const [saving, setSaving] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [pdfQuota, setPdfQuota] = useState<{ limit: number; used: number; remaining: number; plan: string } | null>(null)
+  const [portfolioQuota, setPortfolioQuota] = useState<{ limit: number; used: number; remaining: number; saved: string[] } | null>(null)
   const [national, setNational] = useState<any>(null)
   const [historical, setHistorical] = useState<any>(null)
   const [userPlan, setUserPlan] = useState<string>('free')
 
   useEffect(() => {
-    fetch('/api/pdf/quota')
-      .then(r => r.json())
-      .then(q => setPdfQuota(q))
-      .catch(() => {})
+    fetch('/api/pdf/quota').then(r => r.json()).then(q => setPdfQuota(q)).catch(() => {})
+    fetch('/api/portfolio/quota').then(r => r.json()).then(q => setPortfolioQuota(q)).catch(() => {})
   }, [])
+
+  useEffect(() => {
+    if (data?.zip && portfolioQuota?.saved) {
+      setSaved(portfolioQuota.saved.includes(data.zip))
+    }
+  }, [data?.zip, portfolioQuota])
 
   useEffect(() => {
     const urlZip = searchParams.get('zip')
@@ -229,13 +234,21 @@ function MarketPage() {
     if (!data) return
     setSaving(true)
     try {
-      await fetch('/api/portfolio', {
+      const res = await fetch('/api/portfolio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ zip: data.zip, city: data.city, state: data.state }),
       })
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({ error: 'Save failed' }))
+        throw new Error(j.error || 'Save failed')
+      }
       setSaved(true)
-    } catch {} finally { setSaving(false) }
+      // Refresh quota so the counter updates
+      fetch('/api/portfolio/quota').then(r => r.json()).then(q => setPortfolioQuota(q)).catch(() => {})
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Save failed')
+    } finally { setSaving(false) }
   }
 
   async function searchZip(newZip: string) {
@@ -419,10 +432,37 @@ function MarketPage() {
                     </div>
                   )
                 })()}
-                <button onClick={saveToPortfolio} disabled={saving || saved}
-                  className={`mr-2 shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${saved ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' : 'border-stone-200 dark:border-[#374151] text-stone-600 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6]'}`}>
-                  {saved ? '✓ Saved' : saving ? 'Saving...' : '+ Portfolio'}
-                </button>
+                {(() => {
+                  const pq = portfolioQuota
+                  const hasPlan = (pq?.limit ?? 0) > 0
+                  const atLimit = !saved && pq != null && (pq.remaining ?? 0) <= 0
+                  if (!hasPlan) {
+                    return (
+                      <Link href="/dashboard/billing"
+                        title="Portfolio saves require a paid plan. Click to upgrade."
+                        className="mr-2 shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-400 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors">
+                        <Lock className="w-3 h-3" />
+                        Portfolio
+                      </Link>
+                    )
+                  }
+                  if (atLimit) {
+                    return (
+                      <Link href="/dashboard/billing"
+                        title={`Portfolio limit reached (${pq?.used}/${pq?.limit}). Click to upgrade.`}
+                        className="mr-2 shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-400 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors">
+                        <Lock className="w-3 h-3" />
+                        {pq?.used}/{pq?.limit}
+                      </Link>
+                    )
+                  }
+                  return (
+                    <button onClick={saveToPortfolio} disabled={saving || saved}
+                      className={`mr-2 shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${saved ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' : 'border-stone-200 dark:border-[#374151] text-stone-600 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6]'}`}>
+                      {saved ? '✓ Saved' : saving ? 'Saving...' : `+ Portfolio${pq && pq.limit < 9999 ? ` (${pq.used}/${pq.limit})` : ''}`}
+                    </button>
+                  )
+                })()}
                 {data.investment_score !== undefined && (
                   <div className={`text-center px-5 py-3 rounded-xl ml-4 shrink-0 ${scoreBg(data.investment_score)}`}>
                     <div className="text-3xl font-bold">{data.investment_score}</div>
