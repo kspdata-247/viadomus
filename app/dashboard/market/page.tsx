@@ -171,9 +171,18 @@ function MarketPage() {
   const [comparables, setComparables] = useState<any[]>([])
   const [saved, setSaved] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [pdfQuota, setPdfQuota] = useState<{ limit: number; used: number; remaining: number; plan: string } | null>(null)
   const [national, setNational] = useState<any>(null)
   const [historical, setHistorical] = useState<any>(null)
   const [userPlan, setUserPlan] = useState<string>('free')
+
+  useEffect(() => {
+    fetch('/api/pdf/quota')
+      .then(r => r.json())
+      .then(q => setPdfQuota(q))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const urlZip = searchParams.get('zip')
@@ -182,6 +191,39 @@ function MarketPage() {
       searchZip(urlZip)
     }
   }, [])
+
+  async function exportPdf() {
+    if (!data) return
+    setExporting(true)
+    try {
+      const res = await fetch('/api/pdf/market', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data }),
+      })
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({ error: 'Export failed' }))
+        throw new Error(j.error || 'Export failed')
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      const dateStr = new Date().toISOString().slice(0, 10)
+      a.download = `viadomus-market-${data.zip}-${dateStr}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      // Refresh quota so the counter updates without reload
+      fetch('/api/pdf/quota').then(r => r.json()).then(q => setPdfQuota(q)).catch(() => {})
+    } catch (e) {
+      console.error(e)
+      alert(e instanceof Error ? e.message : 'Export failed')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   async function saveToPortfolio() {
     if (!data) return
@@ -351,6 +393,35 @@ function MarketPage() {
                     {data.median_household_income && <span>Median income: <strong className="text-stone-700 dark:text-white">{formatCurrency(data.median_household_income)}</strong></span>}
                   </div>
                 </div>
+                {(() => {
+                  const canExport = (pdfQuota?.remaining ?? 0) > 0
+                  const hasPlan = (pdfQuota?.limit ?? 0) > 0
+                  if (!hasPlan) {
+                    return (
+                      <div className="mr-2 shrink-0 flex items-center gap-2">
+                        <button disabled
+                          title="Upgrade to Analyst or Executive to export market reports as PDF"
+                          className="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-300 dark:text-[#4b5563] cursor-not-allowed">
+                          Export PDF
+                        </button>
+                        <span className="text-[10px] text-stone-400 dark:text-[#6b7280]">Not on Free</span>
+                        <Link href="/dashboard/billing" className="text-xs text-[#3b82f6] hover:underline">Upgrade</Link>
+                      </div>
+                    )
+                  }
+                  return (
+                    <div className="mr-2 shrink-0 flex items-center gap-2">
+                      <button onClick={exportPdf} disabled={exporting || !canExport}
+                        title={!canExport ? `Monthly limit reached (${pdfQuota?.used}/${pdfQuota?.limit})` : undefined}
+                        className="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-600 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        {exporting ? 'Exporting...' : 'Export PDF'}
+                      </button>
+                      {pdfQuota && pdfQuota.limit < 9999 && (
+                        <span className="text-[10px] text-stone-400 dark:text-[#6b7280]">{pdfQuota.remaining}/{pdfQuota.limit}</span>
+                      )}
+                    </div>
+                  )
+                })()}
                 <button onClick={saveToPortfolio} disabled={saving || saved}
                   className={`mr-2 shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${saved ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20' : 'border-stone-200 dark:border-[#374151] text-stone-600 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6]'}`}>
                   {saved ? '✓ Saved' : saving ? 'Saving...' : '+ Portfolio'}
