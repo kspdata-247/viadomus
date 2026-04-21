@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { TrendingUp, ArrowRight, Search, BarChart2, Briefcase, Globe, Sparkles, CheckCircle, ChevronRight } from 'lucide-react'
 
 // Force light mode on homepage
@@ -50,14 +49,6 @@ function NavButtons() {
 
 export default function HomePage() {
   useLightMode()
-  const router = useRouter()
-  useEffect(() => {
-    import('@/lib/supabase/client').then(({ createClient }) => {
-      createClient().auth.getUser().then(({ data }) => {
-        if (data.user) router.replace('/dashboard/overview')
-      })
-    })
-  }, [router])
   return (
     <div className="min-h-screen bg-white text-stone-900" style={{colorScheme: 'light'}}>
 
