@@ -398,15 +398,12 @@ function MarketPage() {
                   const hasPlan = (pdfQuota?.limit ?? 0) > 0
                   if (!hasPlan) {
                     return (
-                      <div className="mr-2 shrink-0 flex items-center gap-2">
-                        <button disabled
-                          title="PDF export is available on the Executive plan only"
-                          className="text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-300 dark:text-[#4b5563] cursor-not-allowed">
-                          Export PDF
-                        </button>
-                        <span className="text-[10px] text-stone-400 dark:text-[#6b7280]">Available on Executive tier only</span>
-                        <Link href="/dashboard/billing" className="text-xs text-[#3b82f6] hover:underline">Upgrade</Link>
-                      </div>
+                      <Link href="/dashboard/billing"
+                        title="PDF export is available on the Executive plan. Click to upgrade."
+                        className="mr-2 shrink-0 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-200 dark:border-[#374151] text-stone-400 dark:text-[#6b7280] hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors">
+                        <Lock className="w-3 h-3" />
+                        Export PDF
+                      </Link>
                     )
                   }
                   return (
