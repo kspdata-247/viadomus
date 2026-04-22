@@ -125,7 +125,7 @@ export default function PortfolioPage() {
       ) : (
         <>
           {/* Portfolio Summary */}
-          <div className="grid grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <Card><CardContent className="pt-4">
               <p className="text-xs text-stone-500 dark:text-[#6b7280]">Markets Tracked</p>
               <p className="text-2xl font-bold text-stone-900 dark:text-white">{markets.length}</p>
@@ -164,7 +164,7 @@ export default function PortfolioPage() {
                       <p className="text-sm font-semibold text-stone-900 dark:text-white">{insight.headline}</p>
                     </div>
                     <p className="text-sm text-stone-600 dark:text-[#9ca3af] leading-relaxed">{insight.analysis}</p>
-                    <div className="grid grid-cols-3 gap-3 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                       {insight.best_yield && (
                         <div className="bg-emerald-50 dark:bg-emerald-500/5 rounded-lg p-2.5 border border-emerald-100 dark:border-emerald-500/10">
                           <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Best Yield</p>
