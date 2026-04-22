@@ -5,7 +5,7 @@ const resend = new Resend(process.env.RESEND_API_KEY!)
 const FROM = 'Viadomus <noreply@viadomus.io>'
 
 function getBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL || 'https://viadomus.vercel.app'
+  return process.env.NEXT_PUBLIC_APP_URL || 'https://viadomus.io'
 }
 
 export async function sendSetPasswordEmail(opts: {
