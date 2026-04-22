@@ -23,9 +23,7 @@ export async function sendSetPasswordEmail(opts: {
       <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:560px;margin:0 auto;color:#1c1917;line-height:1.6;">
         <p>${greeting}</p>
         <p>Your Viadomus affiliate account has been approved. To access your affiliate dashboard, set a password using the link below.</p>
-        <p style="margin:24px 0;">
-          <a href="${url}" style="background:#3b82f6;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Set your password</a>
-        </p>
+        <table cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="border-radius:8px;background:#3b82f6;"><a href="${url}" target="_blank" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;border-radius:8px;">Set your password</a></td></tr></table>
         <p style="color:#78716c;font-size:14px;">This link expires in 7 days. If you didn't expect this email, ignore it.</p>
         <p style="color:#78716c;font-size:14px;">Or paste this URL into your browser:<br/>${url}</p>
       </div>
@@ -48,9 +46,7 @@ export async function sendResetPasswordEmail(opts: {
       <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;max-width:560px;margin:0 auto;color:#1c1917;line-height:1.6;">
         <p>${greeting}</p>
         <p>You requested a password reset for your Viadomus affiliate account. Click below to choose a new password.</p>
-        <p style="margin:24px 0;">
-          <a href="${url}" style="background:#3b82f6;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Reset password</a>
-        </p>
+        <table cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="border-radius:8px;background:#3b82f6;"><a href="${url}" target="_blank" style="display:inline-block;padding:12px 28px;color:#ffffff;text-decoration:none;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;border-radius:8px;">Reset password</a></td></tr></table>
         <p style="color:#78716c;font-size:14px;">This link expires in 1 hour. If you didn't request this, you can safely ignore it.</p>
         <p style="color:#78716c;font-size:14px;">Or paste this URL into your browser:<br/>${url}</p>
       </div>
