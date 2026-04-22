@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { Logo } from '@/components/logo'
 import { usePathname } from 'next/navigation'
-import { BarChart2, Globe, CreditCard, LogOut, TrendingUp, Sparkles, Briefcase, Settings, Menu, X } from 'lucide-react'
+import { BarChart2, Globe, CreditCard, LogOut, TrendingUp, Sparkles, Briefcase, Settings, HelpCircle, Menu, X } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
@@ -81,6 +81,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}>
           <Settings className="w-4 h-4" />
           Settings
+        </Link>
+        <Link href="/dashboard/support"
+          className={cn('flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors',
+            pathname === '/dashboard/support'
+              ? 'bg-[#3b82f6]/10 text-[#3b82f6] font-medium'
+              : 'text-stone-600 dark:text-[#6b7280] hover:bg-stone-100 dark:hover:bg-[#1f2937] hover:text-stone-900 dark:hover:text-white'
+          )}>
+          <HelpCircle className="w-4 h-4" />
+          Support
         </Link>
         <button
           onClick={handleSignOut}
