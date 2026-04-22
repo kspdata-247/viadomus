@@ -1,20 +1,23 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getAffiliateSession } from '@/lib/affiliate-auth/session'
 
-export async function GET(req: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+export async function GET() {
+  const session = await getAffiliateSession()
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const admin = createAdminClient()
   const { data } = await admin
     .from('affiliates')
     .select('*')
-    .eq('email', user.email)
+    .eq('id', session.affiliate_id)
     .single()
 
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  if (data.status !== 'active') return NextResponse.json({ error: 'Account not active' }, { status: 403 })
 
   return NextResponse.json(data)
 }
