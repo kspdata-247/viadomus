@@ -103,9 +103,9 @@ export default function SettingsPage() {
         <h1 className="text-2xl font-bold text-stone-900 dark:text-white">Settings</h1>
       </div>
 
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Left sidebar */}
-        <div className="col-span-1 space-y-1">
+        <div className="md:col-span-1 flex md:block overflow-x-auto gap-1 md:gap-0 md:space-y-1 -mx-6 md:mx-0 px-6 md:px-0 pb-1 md:pb-0">
           {[
             { icon: User, label: 'Account', id: 'account' },
             { icon: Mail, label: 'Email', id: 'email' },
@@ -113,14 +113,14 @@ export default function SettingsPage() {
             { icon: KeyIcon, label: 'API Access', id: 'api' },
           ].map(({ icon: Icon, label, id }) => (
             <a key={id} href={'#' + id}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-stone-600 dark:text-[#6b7280] hover:bg-stone-100 dark:hover:bg-[#1f2937] hover:text-stone-900 dark:hover:text-white transition-colors">
+              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-stone-600 dark:text-[#6b7280] hover:bg-stone-100 dark:hover:bg-[#1f2937] hover:text-stone-900 dark:hover:text-white transition-colors shrink-0 whitespace-nowrap">
               <Icon className="w-4 h-4" />{label}
             </a>
           ))}
         </div>
 
         {/* Right content */}
-        <div className="col-span-2 space-y-6">
+        <div className="md:col-span-2 space-y-6 min-w-0">
 
           {/* Account */}
           <div id="account" className="bg-white dark:bg-[#111827] rounded-xl border border-stone-200 dark:border-[#1f2937] p-6">
@@ -129,7 +129,7 @@ export default function SettingsPage() {
               <h2 className="font-semibold text-stone-900 dark:text-white">Account</h2>
             </div>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3 border border-stone-100 dark:border-[#1f2937]">
                   <p className="text-xs text-stone-400 dark:text-[#4b5563] mb-1">Email</p>
                   <p className="text-sm font-medium text-stone-900 dark:text-white">{user?.email || '—'}</p>
