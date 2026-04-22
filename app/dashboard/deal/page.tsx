@@ -333,7 +333,7 @@ export default function DealPage() {
           </div>
 
           {/* ── AVM + RENT ── */}
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Card>
               <CardContent className="pt-4">
                 <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">AVM Estimate</p>
@@ -413,7 +413,7 @@ export default function DealPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-6 mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-4">
                 <div>
                   <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-2 font-medium">Annual Cashflow ($000s)</p>
                   <ResponsiveContainer width="100%" height={100}>
@@ -442,7 +442,8 @@ export default function DealPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="grid grid-cols-5 gap-2 text-center border-t border-stone-100 dark:border-[#1f2937] pt-3">
+              <div className="overflow-x-auto -mx-6 px-6">
+              <div className="grid grid-cols-5 gap-2 text-center border-t border-stone-100 dark:border-[#1f2937] pt-3 min-w-[480px]">
                 {projection.map(p => (
                   <div key={p.year}>
                     <p className="text-xs text-stone-400 dark:text-[#4b5563]">{p.year}</p>
@@ -450,6 +451,7 @@ export default function DealPage() {
                     <p className="text-xs text-emerald-600 dark:text-emerald-400">{formatCurrency(p.equity * 1000)} eq.</p>
                   </div>
                 ))}
+              </div>
               </div>
             </CardContent>
           </Card>
