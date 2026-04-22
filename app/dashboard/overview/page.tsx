@@ -109,7 +109,7 @@ export default function NationalOverviewPage() {
           <CardContent>
             {mortgageHistory.length > 0 ? (
               <>
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-3 flex-wrap gap-2">
                   <div>
                     <p className="text-2xl font-bold text-stone-900 dark:text-white">{mortgageHistory[mortgageHistory.length-1]?.value}%</p>
                     <p className="text-xs text-stone-400 dark:text-[#4b5563]">current rate</p>
@@ -141,7 +141,7 @@ export default function NationalOverviewPage() {
           <CardContent>
             {permitHistory.length > 0 ? (
               <>
-                <div className="flex items-start justify-between mb-3">
+                <div className="flex items-start justify-between mb-3 flex-wrap gap-2">
                   <div>
                     <p className="text-2xl font-bold text-stone-900 dark:text-white">{Math.round(permitHistory[permitHistory.length-1]?.value * 1000).toLocaleString()}</p>
                     <p className="text-xs text-stone-400 dark:text-[#4b5563]">units authorized / month</p>
@@ -218,7 +218,7 @@ export default function NationalOverviewPage() {
         <Card>
           <CardHeader><CardTitle>Market Context</CardTitle></CardHeader>
           <CardContent>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-stone-500 dark:text-[#6b7280]">Pricing</p>
                 <div className="space-y-2">
