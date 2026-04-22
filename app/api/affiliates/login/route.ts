@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   // Send magic link via Supabase
   const supabase = await createClient()
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://viadomus.vercel.app'
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: `${siteUrl}/affiliates/dashboard` }

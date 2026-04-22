@@ -58,7 +58,7 @@ export default function AffiliatesPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-6 mb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-20">
           {[
             { icon: DollarSign, value: '30%', label: 'Lifetime commission', desc: 'On every payment, every month' },
             { icon: TrendingUp, value: '$89–$149', label: 'Plan prices', desc: '$26–$45 per referral per month' },
@@ -76,7 +76,7 @@ export default function AffiliatesPage() {
         {/* How it works */}
         <div className="mb-20">
           <h2 className="text-2xl font-bold text-stone-900 text-center mb-10">How it works</h2>
-          <div className="grid grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
               { step: '1', title: 'Apply', desc: 'Fill in the form below. We review and approve within 48 hours.' },
               { step: '2', title: 'Get your link', desc: 'You receive a unique referral link and access to your dashboard.' },
@@ -95,7 +95,7 @@ export default function AffiliatesPage() {
         {/* Commission example */}
         <div className="mb-20 p-8 bg-blue-50 rounded-2xl border border-blue-100">
           <h2 className="text-xl font-bold text-stone-900 mb-6 text-center">Example earnings</h2>
-          <div className="grid grid-cols-3 gap-6 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             {[
               { referrals: 10, plan: 'Analyst', monthly: '$89', earning: '$267/mo', annual: '$3,204/yr' },
               { referrals: 25, plan: 'Mixed', monthly: '~$100', earning: '$750/mo', annual: '$9,000/yr' },
