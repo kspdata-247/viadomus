@@ -388,7 +388,7 @@ function MarketPage() {
           {/* ── HERO ── */}
           <Card>
             <CardContent className="p-6">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between flex-wrap gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h2 className="text-2xl font-bold text-stone-900 dark:text-white">
@@ -482,7 +482,7 @@ function MarketPage() {
             const supply = getSupplyPressure(data.permits_latest, data.population)
             const risks = getRiskFactors(data)
             return (
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {/* Market Cycle */}
                 <Card>
                   <CardContent className="pt-4">
@@ -563,7 +563,7 @@ function MarketPage() {
           )}
 
           {/* ── PRICE + RENT CHARTS ── */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {data.zhvi_value && data.zhvi_spark && data.zhvi_labels && (
               <Card>
                 <CardContent className="pt-4">
@@ -604,7 +604,7 @@ function MarketPage() {
             <Card>
               <CardHeader><CardTitle>Rent by Bedroom</CardTitle></CardHeader>
               <CardContent>
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {[
                     { label: 'Studio', value: data.median_rent_studio },
                     { label: '1 Bedroom', value: data.median_rent_1bed },
@@ -845,7 +845,7 @@ function MarketPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div className="bg-stone-50 dark:bg-[#0d1117] rounded-lg p-3 border border-stone-100 dark:border-[#1f2937]">
                     <p className="text-xs text-stone-500 dark:text-[#6b7280] mb-1">Home Value Growth ({historical.value_history[0]?.date} → now)</p>
                     <div className="flex items-center gap-4">
@@ -919,7 +919,7 @@ function MarketPage() {
 
           {/* ── MARKET ACTIVITY ── */}
           {data && (
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Days on Market */}
             <Card>
               <CardHeader><CardTitle>Days on Market</CardTitle></CardHeader>
