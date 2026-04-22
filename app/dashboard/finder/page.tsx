@@ -134,7 +134,8 @@ export default function FinderPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-0">
+              <div className="overflow-x-auto -mx-6 px-6">
+              <div className="space-y-0 min-w-[640px]">
                 <div className="grid grid-cols-6 gap-3 pb-2 border-b border-stone-100 dark:border-[#1f2937] text-xs text-stone-400 dark:text-[#4b5563]">
                   <span className="col-span-2">Market</span>
                   <span className="text-right">Home Value</span>
@@ -163,6 +164,7 @@ export default function FinderPage() {
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             </CardContent>
           </Card>

@@ -204,8 +204,8 @@ export default function PortfolioPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto -mx-6 px-6">
+                <table className="w-full min-w-[720px]">
                   <thead>
                     <tr className="border-b border-stone-100 dark:border-[#1f2937]">
                       <th className="text-left pb-3 pr-4"><SortHeader label="Market" k="city" /></th>

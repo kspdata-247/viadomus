@@ -178,8 +178,9 @@ export default function NationalOverviewPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-0">
-              <div className="grid grid-cols-6 gap-3 pb-2 border-b border-stone-100 dark:border-[#1f2937]">
+            <div className="overflow-x-auto -mx-6 px-6">
+              <div className="space-y-0 min-w-[640px]">
+                <div className="grid grid-cols-6 gap-3 pb-2 border-b border-stone-100 dark:border-[#1f2937]">
                 <span className="text-xs text-stone-400 col-span-2">Market</span>
                 <span className="text-xs text-stone-400 text-right">Home Value</span>
                 <span className="text-xs text-stone-400 text-right">Rent/mo</span>
@@ -205,6 +206,7 @@ export default function NationalOverviewPage() {
                   </div>
                 </div>
               ))}
+              </div>
             </div>
             <p className="text-xs text-stone-400 dark:text-[#4b5563] mt-3">Showing top 20 zip codes by gross yield across all tracked US markets · Click any zip in Market Reports to analyse</p>
           </CardContent>

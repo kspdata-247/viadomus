@@ -1005,25 +1005,29 @@ function MarketPage() {
 
           {/* ── PROPERTY TYPE BREAKDOWN ── */}
           {data && ((data.rent_by_type && data.rent_by_type.length > 0) || (data.sale_by_type && data.sale_by_type.length > 0)) && (
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {data.rent_by_type && data.rent_by_type.length > 0 && (
                 <Card>
                   <CardHeader><CardTitle>Rental Market by Property Type</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
-                      <span>Type</span>
-                      <span className="text-right">Median Rent</span>
-                      <span className="text-right">Avg DOM</span>
-                      <span className="text-right">Listings</span>
-                    </div>
-                    {data.rent_by_type.map((t) => (
-                      <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
-                        <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
-                        <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
-                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
-                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                    <div className="overflow-x-auto -mx-6 px-6">
+                    <div className="min-w-[380px]">
+                      <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
+                        <span>Type</span>
+                        <span className="text-right">Median Rent</span>
+                        <span className="text-right">Avg DOM</span>
+                        <span className="text-right">Listings</span>
                       </div>
-                    ))}
+                      {data.rent_by_type.map((t) => (
+                        <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
+                          <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
+                          <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
+                          <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
+                          <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                        </div>
+                      ))}
+                    </div>
+                    </div>
                   </CardContent>
                 </Card>
               )}
@@ -1031,20 +1035,24 @@ function MarketPage() {
                 <Card>
                   <CardHeader><CardTitle>Sale Market by Property Type</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
-                      <span>Type</span>
-                      <span className="text-right">Median Price</span>
-                      <span className="text-right">Avg DOM</span>
-                      <span className="text-right">Listings</span>
-                    </div>
-                    {data.sale_by_type.map((t) => (
-                      <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
-                        <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
-                        <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
-                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
-                        <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                    <div className="overflow-x-auto -mx-6 px-6">
+                    <div className="min-w-[380px]">
+                      <div className="grid grid-cols-4 gap-2 text-xs text-stone-400 dark:text-[#4b5563] pb-2 border-b border-stone-100 dark:border-[#1f2937] mb-1">
+                        <span>Type</span>
+                        <span className="text-right">Median Price</span>
+                        <span className="text-right">Avg DOM</span>
+                        <span className="text-right">Listings</span>
                       </div>
-                    ))}
+                      {data.sale_by_type.map((t) => (
+                        <div key={t.type} className="grid grid-cols-4 gap-2 text-sm py-2 border-b border-stone-50 dark:border-[#1f2937] last:border-0">
+                          <span className="text-stone-600 dark:text-[#9ca3af] font-medium">{t.type}</span>
+                          <span className="text-right font-semibold text-stone-900 dark:text-white">${t.median?.toLocaleString()}</span>
+                          <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.dom}d</span>
+                          <span className="text-right text-stone-500 dark:text-[#6b7280]">{t.listings}</span>
+                        </div>
+                      ))}
+                    </div>
+                    </div>
                   </CardContent>
                 </Card>
               )}

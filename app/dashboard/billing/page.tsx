@@ -193,7 +193,7 @@ export default function BillingPage() {
               </p>
             )}
           </div>
-          <div className="flex gap-8">
+          <div className="flex flex-wrap gap-4 sm:gap-8">
             <UsageMeter label="Reports this month" used={reportsUsed} limit={reportsLimit} />
             <UsageMeter label="Deals this month" used={dealsUsed} limit={dealsLimit} />
             <UsageMeter label="Finder searches" used={finderUsed} limit={finderLimit} />
