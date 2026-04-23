@@ -48,7 +48,7 @@ export default function TermsPage() {
             <h3 className="text-base font-semibold text-stone-800 mt-4 mb-2">4.3 Cancellation</h3>
             <p>You may cancel your subscription at any time from the Billing page. Upon cancellation, you retain access to your paid plan until the end of the current billing period, after which your account reverts to the free plan. We do not provide prorated refunds for partial billing periods.</p>
             <h3 className="text-base font-semibold text-stone-800 mt-4 mb-2">4.4 Refunds</h3>
-            <p>We offer refunds within 7 days of initial subscription purchase if you have not generated more than 3 market reports or deal analyses. To request a refund, contact <a href="mailto:support@viadomus.io" className="text-blue-600 hover:underline">support@viadomus.io</a>. After 7 days or after significant use, all payments are final.</p>
+            <p>All payments are final and non-refundable. If you believe a charge was made in error — such as a billing bug, duplicate payment, or unauthorized charge — contact <a href="mailto:support@viadomus.io" className="text-blue-600 hover:underline">support@viadomus.io</a> within 30 days and we will review on a case-by-case basis. For all other refund requests, payments are not refundable regardless of usage.</p>
             <h3 className="text-base font-semibold text-stone-800 mt-4 mb-2">4.5 Price Changes</h3>
             <p>We reserve the right to change subscription prices with at least 30 days' notice. Price changes will not affect your current billing period and will take effect at your next renewal.</p>
           </section>
