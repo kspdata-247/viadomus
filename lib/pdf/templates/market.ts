@@ -93,7 +93,6 @@ function donut(renterPct: number, w = 110): string {
 }
 
 function gauge(pct: number, w = 160): string {
-  // Semicircle gauge, 0-50% scale (>50% = cost-burdened)
   const h = w / 2 + 10
   const cx = w / 2, cy = w / 2
   const r = w / 2 - 10
@@ -103,7 +102,6 @@ function gauge(pct: number, w = 160): string {
   const ny = cy - r * Math.sin(angle)
   const color = pct < 30 ? '#047857' : pct < 40 ? '#a16207' : '#b91c1c'
   const label = pct < 30 ? 'Affordable' : pct < 40 ? 'Moderate' : 'Cost-burdened'
-  // Background arc
   const startX = cx - r, startY = cy
   const endX = cx + r, endY = cy
   return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:${w}px;height:${h}px">
@@ -157,14 +155,13 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
   const location = data.city ? `${data.city}, ${data.state}` : `Zip ${data.zip}`
   const title = `${location} — Market Report`
 
-  // Executive summary
   const cycle = getMarketCycle(data.zhvi_value_yoy_pct, data.zori_rent_yoy_pct, data.vacancy_rate, data.permits_latest, data.permits_trend)
   const valuePeak = getPeakTrough(data.zhvi_spark, data.zhvi_labels)
   const supply = getSupplyPressure(data.permits_latest, data.population)
   const risks = getRiskFactors(data)
 
   const execSummary = `
-    <div class="grid-3">
+    <div class="grid-3 keep-together">
       <div class="mini-card">
         <div class="mini-label">Market Cycle</div>
         <div class="mini-value" style="color:${cycle.color}">${esc(cycle.cycle)}</div>
@@ -183,10 +180,9 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   `
 
-  // KPIs
   const kpis: Array<{ label: string; value: string; sub?: string }> = []
-  if (data.zhvi_value != null) kpis.push({ label: 'Home Value (ZHVI)', value: fmtCurrency(data.zhvi_value), sub: data.zhvi_value_yoy_pct != null ? `${fmtPct(data.zhvi_value_yoy_pct)} YoY` : undefined })
-  if (data.zori_rent != null) kpis.push({ label: 'Median Rent (ZORI)', value: fmtCurrency(data.zori_rent) + '/mo', sub: data.zori_rent_yoy_pct != null ? `${fmtPct(data.zori_rent_yoy_pct)} YoY` : undefined })
+  if (data.zhvi_value != null) kpis.push({ label: 'Home Value', value: fmtCurrency(data.zhvi_value), sub: data.zhvi_value_yoy_pct != null ? `${fmtPct(data.zhvi_value_yoy_pct)} YoY` : undefined })
+  if (data.zori_rent != null) kpis.push({ label: 'Median Rent', value: fmtCurrency(data.zori_rent) + '/mo', sub: data.zori_rent_yoy_pct != null ? `${fmtPct(data.zori_rent_yoy_pct)} YoY` : undefined })
   if (data.gross_yield != null) kpis.push({ label: 'Gross Yield', value: `${data.gross_yield}%`, sub: 'vs 5.1% national' })
   if (data.median_sale_price != null) kpis.push({ label: 'Median Sale Price', value: fmtCurrency(data.median_sale_price), sub: data.median_sale_price_yoy != null ? `${fmtPct(data.median_sale_price_yoy)} YoY` : undefined })
   if (data.months_supply != null) kpis.push({ label: 'Months of Supply', value: data.months_supply.toFixed(1) })
@@ -197,7 +193,6 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     ${k.sub ? `<div class="kpi-sub">${esc(k.sub)}</div>` : ''}
   </div>`).join('')
 
-  // Rent by bedroom
   const rentByBed: Array<[string, number | undefined]> = [
     ['Studio', data.median_rent_studio],
     ['1 Bedroom', data.median_rent_1bed],
@@ -212,7 +207,6 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   `).join('')
 
-  // Market signals (6 cells)
   const signals: Array<{ label: string; value: string; sub: string; status: { color: string; dot: string } }> = []
   if (data.vacancy_rate != null) signals.push({ label: 'Vacancy Rate', value: `${data.vacancy_rate}%`, sub: 'healthy < 6%', status: signalStatus(data.vacancy_rate, 10, 14, true) })
   if (data.zori_rent_yoy_pct != null) signals.push({ label: 'Rent Trend', value: fmtPct(data.zori_rent_yoy_pct), sub: 'year over year', status: signalStatus(data.zori_rent_yoy_pct, 2, 0) })
@@ -231,7 +225,6 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   `).join('')
 
-  // Livability bars
   const livabilityBars: Array<{ label: string; score: number; description?: string; color: string }> = []
   if (data.walk_score != null) livabilityBars.push({ label: 'Walk Score', score: data.walk_score, description: data.walk_description, color: '#10b981' })
   if (data.transit_score != null) livabilityBars.push({ label: 'Transit', score: data.transit_score, description: data.transit_description, color: '#f59e0b' })
@@ -245,11 +238,10 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   `).join('')
 
-  // Crime
   const violent = crimeClass(data.violent_crime_rate, [25, 40])
   const property = crimeClass(data.property_crime_rate, [150, 250])
   const crimeHtml = (data.violent_crime_rate != null || data.property_crime_rate != null) ? `
-    <div class="grid-2">
+    <div class="grid-2 keep-together">
       ${data.violent_crime_rate != null ? `<div class="mini-card">
         <div class="mini-label">Violent Crime Rate</div>
         <div class="mini-value">${data.violent_crime_rate.toFixed(1)}</div>
@@ -265,13 +257,12 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   ` : ''
 
-  // Renter/Owner + Affordability row
   const ownerPct = data.renter_pct != null ? 100 - data.renter_pct : null
   const rentToIncome = (data.zori_rent != null && data.median_household_income != null)
     ? (data.zori_rent * 12) / data.median_household_income * 100
     : null
   const splitAffordHtml = (data.renter_pct != null || rentToIncome != null) ? `
-    <div class="grid-2">
+    <div class="grid-2 keep-together">
       ${data.renter_pct != null ? `<div class="mini-card" style="display:flex;align-items:center;gap:16px">
         ${donut(data.renter_pct)}
         <div>
@@ -296,7 +287,6 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   ` : ''
 
-  // Market activity
   const activityCards: string[] = []
   if (data.days_on_market != null) activityCards.push(`<div class="mini-card">
     <div class="mini-label">Days on Market</div>
@@ -313,9 +303,8 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     <div class="mini-value">$${Math.round(data.price_per_sqft)}<span style="font-size:10pt;font-weight:400;color:#78716c"> /sqft</span></div>
     <div class="mini-sub">Avg. sale price/sqft${data.rent_per_sqft ? ` · $${data.rent_per_sqft.toFixed(2)} rent/sqft` : ''}</div>
   </div>`)
-  const activityHtml = activityCards.length ? `<div class="grid-3">${activityCards.join('')}</div>` : ''
+  const activityHtml = activityCards.length ? `<div class="grid-3 keep-together">${activityCards.join('')}</div>` : ''
 
-  // Property type tables
   const propTypeTable = (rows?: Array<{ type: string; median: number; avg: number; dom: number; listings: number }>, priceLabel = 'Median Rent') => {
     if (!rows || !rows.length) return ''
     return `<table class="proptype-table">
@@ -331,9 +320,8 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </table>`
   }
 
-  // Building permits
   const permitsHtml = (data.permits_trend && data.permits_trend.length > 1 && data.permits_latest) ? `
-    <div class="chart-block">
+    <div class="chart-block keep-together">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
         <div>
           <div class="chart-title">Building Permits · ${esc(data.permits_metro || data.state + ' (state)')}</div>
@@ -345,10 +333,8 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     </div>
   ` : ''
 
-  // Signals (key signals list from AI)
   const aiSignalsHtml = (data.ai_key_signals || []).map(s => `<li>${esc(s)}</li>`).join('')
 
-  // Demographics table
   const demographicsRows = [
     ['Population', fmtNum(data.population)],
     ['Median age', data.median_age != null ? String(data.median_age) : '—'],
@@ -395,6 +381,12 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
     letter-spacing: 0.06em;
     border-bottom: 1px solid #e7e5e4;
     padding-bottom: 6px;
+    /* Keep headers with the content they introduce — kills the orphaned-title
+       page-break issue where 'TRENDS' sits alone on page 1 and charts flow to page 2. */
+    page-break-after: avoid;
+    break-after: avoid;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .title-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
   .zip-badge { color: #78716c; font-weight: 400; font-size: 14pt; margin-left: 8px; }
@@ -410,34 +402,48 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
   .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .mini-card { border: 1px solid #e7e5e4; border-radius: 8px; padding: 12px 14px; background: #fafaf9; }
+  /* Any block tagged keep-together shouldn't be split across a page boundary. */
+  .keep-together {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .mini-card { border: 1px solid #e7e5e4; border-radius: 8px; padding: 12px 14px; background: #fafaf9;
+    page-break-inside: avoid; break-inside: avoid; }
   .mini-label { font-size: 8.5pt; color: #78716c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
   .mini-value { font-size: 15pt; font-weight: 700; color: #0a0f1e; letter-spacing: -0.01em; }
   .mini-sub { font-size: 9pt; color: #78716c; margin-top: 2px; }
-  .kpi { border: 1px solid #e7e5e4; border-radius: 8px; padding: 12px 14px; background: #fafaf9; }
+  .kpi { border: 1px solid #e7e5e4; border-radius: 8px; padding: 12px 14px; background: #fafaf9;
+    page-break-inside: avoid; break-inside: avoid; }
   .kpi-label { font-size: 8.5pt; color: #78716c; text-transform: uppercase; letter-spacing: 0.05em; }
   .kpi-value { font-size: 16pt; font-weight: 700; color: #0a0f1e; margin-top: 4px; letter-spacing: -0.01em; }
   .kpi-sub { font-size: 9pt; color: #57534e; margin-top: 2px; }
   .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .chart-block { border: 1px solid #e7e5e4; border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+  .chart-block { border: 1px solid #e7e5e4; border-radius: 8px; padding: 14px; margin-bottom: 10px;
+    page-break-inside: avoid; break-inside: avoid; }
   .chart-title { font-size: 9.5pt; color: #78716c; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .verdict { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 14px 18px; border-radius: 4px; margin-bottom: 12px; }
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    page-break-inside: avoid; break-inside: avoid; }
+  .verdict { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 14px 18px; border-radius: 4px; margin-bottom: 12px;
+    page-break-inside: avoid; break-inside: avoid; }
   .verdict-label { font-size: 9pt; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 6px; }
   .verdict-body { color: #0a0f1e; font-size: 11pt; line-height: 1.5; }
-  .narrative { color: #292524; font-size: 10pt; line-height: 1.6; margin-bottom: 10px; }
+  .narrative { color: #292524; font-size: 10pt; line-height: 1.6; margin-bottom: 10px;
+    page-break-inside: avoid; break-inside: avoid; }
   .narrative p { margin: 0 0 8px 0; }
   .risk-list { counter-reset: r; list-style: none; padding: 0; margin: 0; }
-  .risk-list li { counter-increment: r; position: relative; padding: 8px 0 8px 28px; border-bottom: 1px solid #f5f5f4; color: #292524; }
+  .risk-list li { counter-increment: r; position: relative; padding: 8px 0 8px 28px; border-bottom: 1px solid #f5f5f4; color: #292524;
+    page-break-inside: avoid; break-inside: avoid; }
   .risk-list li:last-child { border-bottom: 0; }
   .risk-list li::before { content: counter(r) "."; position: absolute; left: 0; top: 8px; color: #b91c1c; font-weight: 700; }
-  .signal-cell { padding: 10px 12px; border: 1px solid #e7e5e4; border-radius: 8px; background: #fafaf9; }
+  .signal-cell { padding: 10px 12px; border: 1px solid #e7e5e4; border-radius: 8px; background: #fafaf9;
+    page-break-inside: avoid; break-inside: avoid; }
   .signal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .signal-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
   .signal-label { font-size: 9pt; color: #57534e; font-weight: 500; }
   .signal-value { font-size: 14pt; font-weight: 700; color: #0a0f1e; letter-spacing: -0.01em; }
   .signal-sub { font-size: 8.5pt; color: #78716c; margin-top: 2px; }
-  .bar-row { display: grid; grid-template-columns: 90px 1fr 30px 100px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f5f4; }
+  .bar-row { display: grid; grid-template-columns: 90px 1fr 30px 100px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f5f4;
+    page-break-inside: avoid; break-inside: avoid; }
   .bar-row:last-child { border-bottom: 0; }
   .bar-label { font-size: 9.5pt; color: #44403c; }
   .bar-score { font-size: 10pt; font-weight: 700; color: #0a0f1e; text-align: right; font-variant-numeric: tabular-nums; }
@@ -447,7 +453,8 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
   th { color: #78716c; font-weight: 500; text-transform: uppercase; font-size: 8.5pt; letter-spacing: 0.05em; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
   td.muted { color: #78716c; font-size: 9.5pt; }
-  .proptype-table { border: 1px solid #e7e5e4; border-radius: 8px; overflow: hidden; }
+  .proptype-table { border: 1px solid #e7e5e4; border-radius: 8px; overflow: hidden;
+    page-break-inside: avoid; break-inside: avoid; }
   ul { margin: 6px 0 12px 0; padding-left: 20px; }
   ul li { margin-bottom: 4px; color: #292524; }
   .disclaimer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e7e5e4; color: #a8a29e; font-size: 8.5pt; line-height: 1.5; }
@@ -529,9 +536,9 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
 
   ${signalsHtml ? `<h2>Market Signals</h2><div class="grid-6">${signalsHtml}</div>` : ''}
 
-  ${livabilityHtml ? `<h2>Livability Scores</h2><div style="border:1px solid #e7e5e4;border-radius:8px;padding:10px 14px;background:#fafaf9">${livabilityHtml}</div>` : ''}
+  ${livabilityHtml ? `<h2>Livability Scores</h2><div style="border:1px solid #e7e5e4;border-radius:8px;padding:10px 14px;background:#fafaf9" class="keep-together">${livabilityHtml}</div>` : ''}
 
-  ${crimeHtml ? `<h2>Crime Index <span style="font-size:8.5pt;color:#a8a29e;text-transform:none;letter-spacing:0;font-weight:400"> State-level · FBI UCR 2022</span></h2>${crimeHtml}` : ''}
+  ${crimeHtml ? `<h2>Crime Index</h2>${crimeHtml}` : ''}
 
   ${splitAffordHtml ? `<h2>Household &amp; Affordability</h2>${splitAffordHtml}` : ''}
 
@@ -547,7 +554,7 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
 
   ${permitsHtml ? `<h2>Supply Pipeline</h2>${permitsHtml}` : ''}
 
-  ${aiSignalsHtml ? `<h2>AI Key Signals</h2><ul>${aiSignalsHtml}</ul>` : ''}
+  ${aiSignalsHtml ? `<h2>Key Signals</h2><ul>${aiSignalsHtml}</ul>` : ''}
 
   ${data.ai_market_overview ? `<h2>Market Overview</h2><div class="narrative"><p>${esc(data.ai_market_overview)}</p></div>` : ''}
   ${data.ai_demand_analysis ? `<h2>Demand Analysis</h2><div class="narrative"><p>${esc(data.ai_demand_analysis)}</p></div>` : ''}
@@ -559,7 +566,7 @@ export function renderMarketHtml(data: ZipMarketSnapshot, generatedAt: string): 
   <table><tbody>${demographicsRows}</tbody></table>
 
   <div class="disclaimer">
-    This report is generated from public data sources (Census ACS, FRED, Redfin, Zillow, BLS, FBI UCR, Walk Score, OpenStreetMap) and automated analysis. It is provided for informational purposes only and does not constitute investment advice. Viadomus is not a licensed broker or advisor. Always verify figures independently and consult a licensed professional before any investment decision.
+    This report is generated from public and licensed market data combined with automated analysis. It is provided for informational purposes only and does not constitute investment advice. Viadomus is not a licensed broker or advisor. Always verify figures independently and consult a licensed professional before any investment decision.
   </div>
 </body>
 </html>`
