@@ -34,11 +34,37 @@ const FAQ_SECTIONS = [
     ],
   },
   {
+    title: 'API access',
+    items: [
+      {
+        q: 'What is API access?',
+        a: 'The API lets you pull Viadomus data programmatically — market reports, deal analyses, and finder searches — from your own scripts, spreadsheets, or applications. It returns the same data you see in the dashboard, in JSON, with a single authenticated request.',
+        link: { href: '/docs', label: 'Read the API docs' },
+      },
+      {
+        q: 'Who can use the API?',
+        a: 'API access is included with the Executive plan. Generate your personal API key from the dashboard once you\'re on Executive and you\'re ready to go.',
+      },
+      {
+        q: 'What are the API limits?',
+        a: 'Executive plan includes 2,000 market report calls, 1,000 deal analysis calls, and 500 finder search calls per month. Each endpoint has its own counter and they reset on the first of every month.',
+      },
+      {
+        q: 'How are API calls counted?',
+        a: 'Each successful request counts once against the relevant endpoint counter. Failed requests, rate-limited responses, and errors don\'t count. You can see your current usage on the Billing page.',
+      },
+      {
+        q: 'What happens if I hit the API limit?',
+        a: 'Requests will return a 429 response until the next monthly reset. If you need higher API limits, contact support and we\'ll work something out.',
+      },
+    ],
+  },
+  {
     title: 'Account & billing',
     items: [
       {
         q: 'What plans are available?',
-        a: 'Pricing and what each plan includes are on the Billing page. You can compare limits, upgrade, or downgrade from there.',
+        a: 'There are three plans. Free gives you 1 market report and 1 deal analysis per month. Analyst ($89/mo) includes 25 reports, 15 deals, 10 finder searches, and a 5-market portfolio. Executive ($149/mo) includes 500 reports, 200 deals, 100 finder searches, a 20-market portfolio, PDF export, and API access. Annual billing saves 20%.',
         link: { href: '/dashboard/billing', label: 'View plans' },
       },
       {

@@ -248,7 +248,7 @@ export default function HomePage() {
                   'Side-by-side market comparison table',
                   'Sortable by yield, vacancy, growth, walkability',
                   'Portfolio-level analysis and recommendations',
-                  'Save unlimited markets on Pro plan',
+                  'Track up to 20 markets on Executive plan',
                 ].map(f => (
                   <li key={f} className="flex items-center gap-2 text-sm text-stone-600 dark:text-[#9ca3af]">
                     <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" />{f}
@@ -480,7 +480,7 @@ export default function HomePage() {
               price: '$149',
               period: '/month',
               desc: 'For serious investors who need everything',
-              features: ['Unlimited market reports', 'Unlimited deal analyses', 'Market Finder (unlimited)', 'Portfolio tracker (20 markets)', 'PDF export', 'API access'],
+              features: ['500 market reports/month', '200 deal analyses/month', 'Market Finder (100 searches/mo)', 'Portfolio tracker (20 markets)', 'PDF export', 'API access (2,000 / 1,000 / 500 calls/mo)'],
               cta: 'Get started',
               href: '/signup',
               highlight: false,

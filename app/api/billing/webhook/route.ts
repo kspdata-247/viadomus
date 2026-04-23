@@ -92,16 +92,9 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     return
   }
 
-  console.log('[webhook] syncSubscriptionToUser', { subId: sub.id, priceId, status: sub.status, metadata: sub.metadata })
-
   const planInfo = priceIdToPlan(priceId)
   if (!planInfo) {
-    console.error('[webhook] unknown price ID:', priceId, 'configured:', {
-      a_m: process.env.STRIPE_PRICE_ANALYST_MONTHLY,
-      a_a: process.env.STRIPE_PRICE_ANALYST_ANNUAL,
-      e_m: process.env.STRIPE_PRICE_EXECUTIVE_MONTHLY,
-      e_a: process.env.STRIPE_PRICE_EXECUTIVE_ANNUAL,
-    })
+    console.error('[webhook] unknown price ID:', priceId)
     return
   }
 
@@ -118,8 +111,6 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     console.error('[webhook] cannot find user for subscription:', sub.id, 'customerId:', customerId)
     return
   }
-
-  console.log('[webhook] updating user', { targetUserId, planInfo, status: sub.status })
 
   const limits = PLAN_LIMITS[planInfo.plan]
   // Subscription status mapping: 'active' or 'trialing' = full access.
@@ -147,6 +138,9 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
       finder_limit: effectiveLimits.finder_limit,
       portfolio_limit: effectiveLimits.portfolio_limit,
       pdf_exports_limit: effectiveLimits.pdf_exports_limit,
+      api_limit_market: effectiveLimits.api_limit_market,
+      api_limit_deal: effectiveLimits.api_limit_deal,
+      api_limit_search: effectiveLimits.api_limit_search,
     })
     .eq('id', targetUserId)
 
@@ -154,7 +148,6 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     console.error('[webhook] user update failed:', error.message)
     throw error
   }
-  console.log('[webhook] user synced successfully', { targetUserId, plan: effectivePlan })
 }
 
 /**
@@ -175,6 +168,9 @@ async function revertUserToFree(admin: ReturnType<typeof createAdminClient>, sub
       finder_limit: free.finder_limit,
       portfolio_limit: free.portfolio_limit,
       pdf_exports_limit: free.pdf_exports_limit,
+      api_limit_market: free.api_limit_market,
+      api_limit_deal: free.api_limit_deal,
+      api_limit_search: free.api_limit_search,
       // Keep stripe_customer_id — user might re-subscribe later
       // Keep subscription_current_period_end so UI can show "your access ended on X"
     })

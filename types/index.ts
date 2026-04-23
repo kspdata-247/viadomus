@@ -210,10 +210,13 @@ export const PLAN_LIMITS: Record<Plan, {
   finder_limit: number
   portfolio_limit: number
   pdf_exports_limit: number
+  api_limit_market: number
+  api_limit_deal: number
+  api_limit_search: number
 }> = {
-  free:    { reports_limit: 0,   deals_limit: 0,   finder_limit: 0,   portfolio_limit: 0,  pdf_exports_limit: 0 },
-  analyst: { reports_limit: 25,  deals_limit: 15,  finder_limit: 10,  portfolio_limit: 5,  pdf_exports_limit: 0 },
-  pro:     { reports_limit: 500, deals_limit: 200, finder_limit: 100, portfolio_limit: 20, pdf_exports_limit: 9999 },
+  free:    { reports_limit: 0,   deals_limit: 0,   finder_limit: 0,   portfolio_limit: 0,  pdf_exports_limit: 0,    api_limit_market: 0,    api_limit_deal: 0,    api_limit_search: 0 },
+  analyst: { reports_limit: 25,  deals_limit: 15,  finder_limit: 10,  portfolio_limit: 5,  pdf_exports_limit: 0,    api_limit_market: 0,    api_limit_deal: 0,    api_limit_search: 0 },
+  pro:     { reports_limit: 500, deals_limit: 200, finder_limit: 100, portfolio_limit: 20, pdf_exports_limit: 9999, api_limit_market: 2000, api_limit_deal: 1000, api_limit_search: 500 },
 }
 
 export const PLAN_PRICES: Record<Plan, { monthly: number; annual: number }> = {

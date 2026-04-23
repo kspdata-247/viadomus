@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { Check, X, Infinity } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 
 const plans = [
   {
@@ -52,13 +52,13 @@ const plans = [
     highlight: false,
     features: [
       { text: 'National market overview', included: true },
-      { text: 'Unlimited market reports', included: true },
-      { text: 'Unlimited deal analyses', included: true },
-      { text: 'Market Finder (unlimited)', included: true },
+      { text: '500 market reports per month', included: true },
+      { text: '200 deal analyses per month', included: true },
+      { text: 'Market Finder (100 searches/mo)', included: true },
       { text: 'Portfolio tracker (up to 20 markets)', included: true },
       { text: 'Historical charts', included: true },
       { text: 'PDF export', included: true },
-      { text: 'API access', included: true },
+      { text: 'API access (2,000 / 1,000 / 500 calls per month)', included: true },
     ],
   },
 ]
@@ -154,26 +154,17 @@ export default function BillingPage() {
   const reportsUsed = user?.reports_used ?? 0
   const dealsUsed = user?.deals_used ?? 0
   const finderUsed = user?.finder_used ?? 0
-  const isUnlimited = (n: number) => n >= 999999
 
   const UsageMeter = ({ label, used, limit }: { label: string; used: number; limit: number }) => (
     <div>
       <p className="text-xs text-stone-400 dark:text-white/40 mb-1">{label}</p>
-      {isUnlimited(limit) ? (
-        <p className="text-sm font-medium text-stone-700 dark:text-white flex items-center gap-1">
-          <Infinity size={14} className="text-blue-500" /> Unlimited
-        </p>
-      ) : (
-        <>
-          <p className="text-sm font-medium text-stone-700 dark:text-white">{used} / {limit}</p>
-          <div className="w-28 h-1.5 bg-stone-200 dark:bg-white/10 rounded-full mt-2 overflow-hidden">
-            <div
-              className="h-full bg-blue-500 rounded-full transition-all"
-              style={{ width: `${Math.min((used / limit) * 100, 100)}%` }}
-            />
-          </div>
-        </>
-      )}
+      <p className="text-sm font-medium text-stone-700 dark:text-white">{used} / {limit}</p>
+      <div className="w-28 h-1.5 bg-stone-200 dark:bg-white/10 rounded-full mt-2 overflow-hidden">
+        <div
+          className="h-full bg-blue-500 rounded-full transition-all"
+          style={{ width: `${limit > 0 ? Math.min((used / limit) * 100, 100) : 0}%` }}
+        />
+      </div>
     </div>
   )
 
