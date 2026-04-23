@@ -127,7 +127,11 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
       stripe_subscription_id: sub.id,
       stripe_price_id: priceId,
       subscription_status: sub.status,
-      subscription_current_period_end: new Date((sub as any).current_period_end * 1000).toISOString(),
+      subscription_current_period_end: (() => {
+        const item = sub.items.data[0] as any
+        const ts = item?.current_period_end ?? (sub as any).current_period_end
+        return ts ? new Date(ts * 1000).toISOString() : null
+      })(),
       subscription_cancel_at_period_end: sub.cancel_at_period_end ?? false,
       reports_limit: effectiveLimits.reports_limit,
       deals_limit: effectiveLimits.deals_limit,
