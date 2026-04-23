@@ -68,8 +68,7 @@ export default function BillingPage() {
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly')
   const [loading, setLoading] = useState(true)
   const [upgrading, setUpgrading] = useState<string | null>(null)
-  const [cancelling, setCancelling] = useState(false)
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false)
+  const [openingPortal, setOpeningPortal] = useState(false)
   const supabase = createClient()
 
   useEffect(() => {
@@ -114,20 +113,20 @@ export default function BillingPage() {
     }
   }
 
-  async function handleCancel() {
-    setCancelling(true)
+  async function handleManageSubscription() {
+    setOpeningPortal(true)
     try {
-      const res = await fetch('/api/billing/cancel', { method: 'POST' })
-      if (res.ok) {
-        setShowCancelConfirm(false)
-        window.location.reload()
+      const res = await fetch('/api/billing/portal', { method: 'POST' })
+      const data = await res.json()
+      if (res.ok && data.url) {
+        window.location.href = data.url
       } else {
-        alert('Failed to cancel. Please try again or contact support.')
+        alert(data.error || 'Failed to open billing portal. Please try again or contact support.')
+        setOpeningPortal(false)
       }
     } catch {
-      alert('Failed to cancel. Please try again or contact support.')
-    } finally {
-      setCancelling(false)
+      alert('Failed to open billing portal. Please try again or contact support.')
+      setOpeningPortal(false)
     }
   }
 
@@ -320,47 +319,24 @@ export default function BillingPage() {
         })}
       </div>
 
-      {/* Cancel subscription */}
+      {/* Manage subscription */}
       {currentPlan !== 'free' && (
         <div className="border-t border-stone-200 dark:border-white/10 pt-8">
-          {!showCancelConfirm ? (
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-stone-700 dark:text-white/70">Cancel subscription</p>
-                <p className="text-xs text-stone-400 dark:text-white/30 mt-0.5">
-                  You'll retain access until the end of your billing period, then revert to Free.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCancelConfirm(true)}
-                className="text-xs text-stone-400 dark:text-white/30 hover:text-red-500 dark:hover:text-red-400 transition-colors underline underline-offset-2"
-              >
-                Cancel subscription
-              </button>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-red-200 dark:border-red-500/20 bg-red-50 dark:bg-red-500/[0.05] p-5">
-              <p className="text-sm font-medium text-stone-900 dark:text-white mb-1">Are you sure you want to cancel?</p>
-              <p className="text-xs text-stone-500 dark:text-white/40 mb-4">
-                Your plan will revert to Free at the end of the current billing period. You won't be charged again.
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-stone-700 dark:text-white/70">Manage subscription</p>
+              <p className="text-xs text-stone-400 dark:text-white/30 mt-0.5">
+                Update payment method, view invoices, change plan, or cancel.
               </p>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleCancel}
-                  disabled={cancelling}
-                  className="text-xs px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
-                >
-                  {cancelling ? 'Cancelling...' : 'Yes, cancel my subscription'}
-                </button>
-                <button
-                  onClick={() => setShowCancelConfirm(false)}
-                  className="text-xs px-4 py-2 bg-stone-100 dark:bg-white/10 hover:bg-stone-200 dark:hover:bg-white/15 text-stone-700 dark:text-white rounded-lg font-medium transition-colors"
-                >
-                  Keep my plan
-                </button>
-              </div>
             </div>
-          )}
+            <button
+              onClick={handleManageSubscription}
+              disabled={openingPortal}
+              className="text-xs font-medium px-4 py-2 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-stone-700 dark:text-white/80 hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors disabled:opacity-50 w-full sm:w-auto"
+            >
+              {openingPortal ? 'Opening...' : 'Manage billing'}
+            </button>
+          </div>
         </div>
       )}
 

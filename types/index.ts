@@ -204,10 +204,16 @@ export interface DealNarrativeAI {
   recommendation: 'buy' | 'pass' | 'negotiate'
 }
 
-export const PLAN_LIMITS: Record<Plan, { reports: number; deals: number; finder: number }> = {
-  free:    { reports: 1,      deals: 1,      finder: 1 },
-  analyst: { reports: 25,     deals: 15,     finder: 10 },
-  pro:     { reports: 999999, deals: 999999, finder: 999999 },
+export const PLAN_LIMITS: Record<Plan, {
+  reports_limit: number
+  deals_limit: number
+  finder_limit: number
+  portfolio_limit: number
+  pdf_exports_limit: number
+}> = {
+  free:    { reports_limit: 0,   deals_limit: 0,   finder_limit: 0,   portfolio_limit: 0,  pdf_exports_limit: 0 },
+  analyst: { reports_limit: 25,  deals_limit: 15,  finder_limit: 10,  portfolio_limit: 5,  pdf_exports_limit: 0 },
+  pro:     { reports_limit: 500, deals_limit: 200, finder_limit: 100, portfolio_limit: 20, pdf_exports_limit: 9999 },
 }
 
 export const PLAN_PRICES: Record<Plan, { monthly: number; annual: number }> = {
