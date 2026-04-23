@@ -272,10 +272,6 @@ export default function NationalOverviewPage() {
                     <span className="text-xs text-stone-500 dark:text-[#6b7280]">30yr Mortgage</span>
                     <span className="text-xs font-medium text-stone-900 dark:text-white">{national.mortgage_rate ?? '6.37'}%</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-xs text-stone-500 dark:text-[#6b7280]">Sources</span>
-                    
-                  </div>
                 </div>
               </div>
             </div>
