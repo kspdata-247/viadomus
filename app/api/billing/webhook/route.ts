@@ -92,9 +92,16 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     return
   }
 
+  console.log('[webhook] syncSubscriptionToUser', { subId: sub.id, priceId, status: sub.status, metadata: sub.metadata })
+
   const planInfo = priceIdToPlan(priceId)
   if (!planInfo) {
-    console.error('[webhook] unknown price ID:', priceId)
+    console.error('[webhook] unknown price ID:', priceId, 'configured:', {
+      a_m: process.env.STRIPE_PRICE_ANALYST_MONTHLY,
+      a_a: process.env.STRIPE_PRICE_ANALYST_ANNUAL,
+      e_m: process.env.STRIPE_PRICE_EXECUTIVE_MONTHLY,
+      e_a: process.env.STRIPE_PRICE_EXECUTIVE_ANNUAL,
+    })
     return
   }
 
@@ -108,9 +115,11 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     targetUserId = u?.id
   }
   if (!targetUserId) {
-    console.error('[webhook] cannot find user for subscription:', sub.id)
+    console.error('[webhook] cannot find user for subscription:', sub.id, 'customerId:', customerId)
     return
   }
+
+  console.log('[webhook] updating user', { targetUserId, planInfo, status: sub.status })
 
   const limits = PLAN_LIMITS[planInfo.plan]
   // Subscription status mapping: 'active' or 'trialing' = full access.
@@ -145,6 +154,7 @@ async function syncSubscriptionToUser(admin: ReturnType<typeof createAdminClient
     console.error('[webhook] user update failed:', error.message)
     throw error
   }
+  console.log('[webhook] user synced successfully', { targetUserId, plan: effectivePlan })
 }
 
 /**
