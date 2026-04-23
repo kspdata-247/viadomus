@@ -99,15 +99,25 @@ export default function BillingPage() {
     if (planId === currentPlan) return
     setUpgrading(planId)
     try {
-      const res = await fetch('/api/billing/checkout', {
+      // Users already on a paid plan go through Stripe Portal for prorated plan changes.
+      // Users on free tier go through Checkout for a fresh subscription.
+      const endpoint = currentPlan === 'free' ? '/api/billing/checkout' : '/api/billing/portal'
+      const body = currentPlan === 'free'
+        ? JSON.stringify({ plan: planId, billing })
+        : undefined
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan: planId, billing }),
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body,
       })
-      const { url } = await res.json()
-      if (url) window.location.href = url
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.url) {
+        window.location.href = data.url
+        return
+      }
+      alert(data.error || 'Failed to open Stripe. Please try again or contact support.')
     } catch {
-      alert('Failed to start checkout. Please try again.')
+      alert('Failed to open Stripe. Please try again or contact support.')
     } finally {
       setUpgrading(null)
     }
@@ -324,9 +334,9 @@ export default function BillingPage() {
         <div className="border-t border-stone-200 dark:border-white/10 pt-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-stone-700 dark:text-white/70">Manage subscription</p>
+              <p className="text-sm font-medium text-stone-700 dark:text-white/70">Cancel subscription</p>
               <p className="text-xs text-stone-400 dark:text-white/30 mt-0.5">
-                Update payment method, view invoices, change plan, or cancel.
+                Opens Stripe where you can cancel at end of the current billing period.
               </p>
             </div>
             <button
@@ -334,7 +344,7 @@ export default function BillingPage() {
               disabled={openingPortal}
               className="text-xs font-medium px-4 py-2 rounded-lg border border-stone-200 dark:border-white/10 bg-white dark:bg-white/[0.04] text-stone-700 dark:text-white/80 hover:border-[#3b82f6] hover:text-[#3b82f6] transition-colors disabled:opacity-50 w-full sm:w-auto"
             >
-              {openingPortal ? 'Opening...' : 'Manage billing'}
+              {openingPortal ? 'Opening...' : 'Cancel subscription'}
             </button>
           </div>
         </div>
