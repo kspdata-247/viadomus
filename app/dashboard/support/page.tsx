@@ -91,7 +91,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: 'How current is the data?',
-        a: 'Market-level metrics like home values, rents, permits, and unemployment refresh monthly. Mortgage rates update weekly. Listing-level data (sale/rental activity, days on market) refreshes daily. We show the last-updated date on each report.',
+        a: 'National benchmarks like mortgage rates, home values, rents, vacancy and unemployment refresh weekly. Per-market data (your zip-level reports, listings, demographics) is refreshed automatically when cached for more than 30 days. Every report shows when its data was last updated.',
       },
       {
         q: 'What is gross yield?',
